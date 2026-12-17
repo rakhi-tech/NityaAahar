@@ -1,0 +1,254 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}
+Home | NityaAahar
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user.css' %}">
+{% endblock %}
+
+{% block navigation %}
+
+<a href="#home" class="nav-link">Home</a>
+<a href="#about" class="nav-link">About</a>
+<a href="#services" class="nav-link">Services</a>
+<a href="#why-us" class="nav-link">Why Us</a>
+
+<div class="nav-buttons">
+    <a href="/user/login/" class="btn btn-outline">Login</a>
+    <a href="/user/register/" class="btn btn-primary">Register</a>
+</div>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- HERO SECTION -->
+
+<section class="hero-section" id="home">
+
+    <div class="hero-content">
+
+        <span class="hero-tagline">
+            Fresh Meals. Simple Living.
+        </span>
+
+        <h1>
+            Homemade Food,
+            <span>Delivered With Care.</span>
+        </h1>
+
+        <p>
+            Enjoy fresh, hygienic and delicious everyday meals
+            with NityaAahar. Manage your meals, subscriptions
+            and tiffin services with ease.
+        </p>
+
+        <div class="hero-buttons">
+
+            <a href="/user/register/" class="btn btn-primary">
+                Get Started
+            </a>
+
+            <a href="#services" class="btn btn-outline">
+                Explore Services
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="hero-image-placeholder">
+    <img
+        src="{% static 'images/hero-thali.png' %}"
+        alt="Fresh Indian vegetarian thali with rice, roti, dal, vegetables and salad"
+        class="hero-food-image"
+    >
+</div>
+
+</section>
+
+
+<!-- ABOUT SECTION -->
+
+<section class="content-section about-section" id="about">
+
+    <div class="section-heading">
+
+        <span class="section-label">About NityaAahar</span>
+
+        <h2>
+            Good Food Makes Every Day Better
+        </h2>
+
+        <p>
+            NityaAahar connects customers with mess and tiffin
+            services through a simple digital platform.
+            Enjoy convenient meal planning and easier
+            subscription management.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- SERVICES SECTION -->
+
+<section class="content-section services-section" id="services">
+
+    <div class="section-heading">
+
+        <span class="section-label">Our Services</span>
+
+        <h2>Meals For Your Everyday Needs</h2>
+
+        <p>
+            Choose meals according to your daily routine
+            and food preferences.
+        </p>
+
+    </div>
+
+
+    <div class="service-grid">
+
+        <article class="service-card">
+
+            <div class="service-icon">🌅</div>
+
+            <h3>Breakfast</h3>
+
+            <p>
+                Start your day with fresh and satisfying
+                breakfast options.
+            </p>
+
+        </article>
+
+
+        <article class="service-card">
+
+            <div class="service-icon">🍛</div>
+
+            <h3>Lunch</h3>
+
+            <p>
+                Enjoy a wholesome and delicious lunch
+                prepared with care.
+            </p>
+
+        </article>
+
+
+        <article class="service-card">
+
+            <div class="service-icon">🌙</div>
+
+            <h3>Dinner</h3>
+
+            <p>
+                End your day with a comforting,
+                freshly prepared meal.
+            </p>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- WHY CHOOSE US SECTION -->
+
+<section class="content-section why-section" id="why-us">
+
+    <div class="section-heading">
+
+        <span class="section-label">Why Choose Us</span>
+
+        <h2>Convenience At Your Fingertips</h2>
+
+    </div>
+
+
+    <div class="benefits-grid">
+
+        <article class="benefit-card">
+
+            <h3>📋 Easy Subscription Management</h3>
+
+            <p>
+                View and manage your meal subscription
+                from your customer dashboard.
+            </p>
+
+        </article>
+
+
+        <article class="benefit-card">
+
+            <h3>⏸️ Flexible Pause & Resume</h3>
+
+            <p>
+                Request meal pauses and resume services
+                according to your schedule.
+            </p>
+
+        </article>
+
+
+        <article class="benefit-card">
+
+            <h3>🚚 Pickup & Delivery</h3>
+
+            <p>
+                Manage your preferred meal collection
+                or delivery option.
+            </p>
+
+        </article>
+
+
+        <article class="benefit-card">
+
+            <h3>💳 Bill & Payment Tracking</h3>
+
+            <p>
+                Check your bills, payment history
+                and pending balances.
+            </p>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- CALL TO ACTION SECTION -->
+
+<section class="cta-section">
+
+    <h2>Ready To Make Your Meals Easier?</h2>
+
+    <p>
+        Join NityaAahar and manage your everyday
+        mess and tiffin services conveniently.
+    </p>
+
+    <a href="/user/register/" class="btn btn-light">
+        Create Your Account
+    </a>
+
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{% static 'js/user.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,345 @@
+
+/* =====================================
+   NITYAAHAR USER LANDING PAGE
+===================================== */
+
+:root {
+    --user-primary: #3A5A40;
+    --user-secondary: #588157;
+    --user-cream: #F7F8F3;
+    --user-gold: #E9C46A;
+    --user-white: #FFFFFF;
+    --user-text: #263329;
+    --user-muted: #68736A;
+}
+
+/* GENERAL */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--user-cream);
+    color: var(--user-text);
+}
+
+a {
+    text-decoration: none;
+}
+
+/* NAVIGATION */
+
+.nav-link {
+    color: var(--user-primary);
+    font-weight: 600;
+    margin: 0 12px;
+    transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+    color: var(--user-secondary);
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* BUTTONS */
+
+.btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background-color: var(--user-primary);
+    color: var(--user-white);
+    border: 2px solid var(--user-primary);
+}
+
+.btn-primary:hover {
+    background-color: var(--user-secondary);
+    border-color: var(--user-secondary);
+}
+
+.btn-outline {
+    background-color: transparent;
+    color: var(--user-primary);
+    border: 2px solid var(--user-primary);
+}
+
+.btn-outline:hover {
+    background-color: var(--user-primary);
+    color: var(--user-white);
+}
+
+.btn-light {
+    background-color: var(--user-white);
+    color: var(--user-primary);
+    border: 2px solid var(--user-white);
+}
+
+.btn-light:hover {
+    background-color: var(--user-gold);
+    border-color: var(--user-gold);
+}
+
+/* HERO SECTION */
+
+.hero-section {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    gap: 50px;
+    padding: 75px 0;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.hero-tagline,
+.section-label {
+    display: inline-block;
+    color: var(--user-secondary);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.hero-content h1 {
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.15;
+    color: var(--user-primary);
+    margin-bottom: 22px;
+}
+
+.hero-content h1 span {
+    color: var(--user-secondary);
+}
+
+.hero-content p {
+    color: var(--user-muted);
+    font-size: 17px;
+    line-height: 1.8;
+    margin-bottom: 28px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+/* HERO FOOD IMAGE */
+
+.hero-image-placeholder {
+    width: 100%;
+    min-height: 330px;
+    background: #EAF0E6;
+    border-radius: 28px;
+    padding: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.06);
+}
+
+.hero-food-image {
+    display: block;
+    width: 100%;
+    height: 430px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 22px;
+}
+
+/* COMMON CONTENT SECTIONS */
+
+.content-section {
+    padding: 75px 0;
+}
+
+.section-heading {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 45px;
+}
+
+.section-heading h2 {
+    color: var(--user-primary);
+    font-size: clamp(28px, 4vw, 40px);
+    margin-bottom: 16px;
+}
+
+.section-heading p {
+    color: var(--user-muted);
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+/* ABOUT SECTION */
+
+.about-section {
+    background-color: var(--user-white);
+    padding: 75px 35px;
+    border-radius: 20px;
+}
+
+/* SERVICES */
+
+.service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.service-card {
+    background-color: var(--user-white);
+    padding: 32px 25px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease;
+}
+
+.service-card:hover {
+    transform: translateY(-7px);
+}
+
+.service-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.service-card h3 {
+    color: var(--user-primary);
+    margin-bottom: 12px;
+}
+
+.service-card p {
+    color: var(--user-muted);
+    line-height: 1.7;
+}
+
+/* WHY CHOOSE US */
+
+.why-section {
+    background-color: #EAF0E6;
+    padding: 75px 35px;
+    border-radius: 20px;
+}
+
+.benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.benefit-card {
+    background-color: var(--user-white);
+    padding: 28px;
+    border-radius: 14px;
+}
+
+.benefit-card h3 {
+    color: var(--user-primary);
+    margin-bottom: 12px;
+    font-size: 19px;
+}
+
+.benefit-card p {
+    color: var(--user-muted);
+    line-height: 1.7;
+}
+
+/* CALL TO ACTION */
+
+.cta-section {
+    background-color: var(--user-primary);
+    color: var(--user-white);
+    padding: 65px 30px;
+    border-radius: 20px;
+    text-align: center;
+    margin: 75px 0;
+}
+
+.cta-section h2 {
+    font-size: clamp(26px, 4vw, 38px);
+    margin-bottom: 15px;
+}
+
+.cta-section p {
+    max-width: 650px;
+    margin: 0 auto 25px;
+    line-height: 1.8;
+    color: #E7EDE5;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+
+    .hero-section {
+        grid-template-columns: 1fr;
+        gap: 35px;
+    }
+
+    .service-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .hero-section {
+        padding: 45px 0;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+    }
+
+    .hero-buttons .btn {
+        width: 100%;
+    }
+
+    .hero-food-image {
+        height: 280px;
+    }
+
+    .service-grid,
+    .benefits-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .content-section {
+        padding: 50px 15px;
+    }
+
+    .about-section,
+    .why-section {
+        padding: 45px 20px;
+    }
+
+    .cta-section {
+        padding: 45px 20px;
+        margin: 45px 0;
+    }
+
+    .nav-buttons {
+        flex-direction: column;
+    }
+
+}
