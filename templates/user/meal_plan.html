@@ -1,0 +1,107 @@
+
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}My Meal Plan | NityaAahar{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user.css' %}">
+{% endblock %}
+
+{% block navigation %}
+<a href="/" class="nav-link">Home</a>
+<a href="/user/dashboard/" class="nav-link">Dashboard</a>
+<a href="/user/profile/" class="nav-link">My Profile</a>
+<a href="/user/logout/" class="nav-link">Logout</a>
+{% endblock %}
+
+{% block content %}
+
+<section class="meal-plan-section">
+
+    <div class="meal-plan-heading">
+        <span class="section-label">CUSTOMER PORTAL</span>
+        <h1>My Meal Plan</h1>
+        <p>View your assigned meals and subscription details.</p>
+    </div>
+
+    {% if plan_error %}
+
+        <div class="edit-form-message edit-form-error">
+            {{ plan_error }}
+        </div>
+
+    {% elif meal_plan %}
+
+        <div class="meal-plan-card">
+
+            <div class="meal-plan-top">
+                <div>
+                    <span class="meal-plan-label">CURRENT PLAN</span>
+                    <h2>{{ meal_plan.plan.plan_name }}</h2>
+                    <p>{{ meal_plan.plan.description }}</p>
+                </div>
+
+                <span class="meal-plan-status">
+                    {{ meal_plan.subscription.status }}
+                </span>
+            </div>
+
+            <div class="meal-plan-price">
+                <h3>₹{{ meal_plan.plan.price }}</h3>
+                <span>Plan Price</span>
+            </div>
+
+            <div class="meal-plan-details">
+
+                <div>
+                    <span>Plan Duration</span>
+                    <strong>{{ meal_plan.plan.duration_days }} Days</strong>
+                </div>
+
+                <div>
+                    <span>Start Date</span>
+                    <strong>{{ meal_plan.subscription.start_date|date:"d M Y" }}</strong>
+                </div>
+
+                <div>
+                    <span>End Date</span>
+                    <strong>{{ meal_plan.subscription.end_date|date:"d M Y" }}</strong>
+                </div>
+
+            </div>
+
+            <div class="meal-plan-details">
+
+                <div>
+                    <span>Included Meals</span>
+
+                    {% for meal in meal_plan.plan.meals_included %}
+                        <strong>{{ meal }}</strong>
+                    {% empty %}
+                        <strong>No meals listed</strong>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="meal-plan-card">
+            <h2>No Active Meal Plan</h2>
+            <p>You do not currently have an active subscription.</p>
+            <p>Please contact your mess owner for assistance.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="/user/dashboard/" class="btn btn-outline">
+        Back to Dashboard
+    </a>
+
+</section>
+
+{% endblock %}

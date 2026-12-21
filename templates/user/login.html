@@ -30,6 +30,13 @@ Customer Login | NityaAahar
                 and account details.
             </p>
         </div>
+        {% if errors %}
+    <div class="register-error">
+        {% for error in errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
 
         <form method="POST" action="">
             {% csrf_token %}

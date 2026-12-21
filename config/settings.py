@@ -9,7 +9,30 @@ from django.core.exceptions import ImproperlyConfigured
 # --------------------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+# --------------------------------------------------
+# LOAD ENVIRONMENT VARIABLES FROM .env
+# --------------------------------------------------
 
+ENV_FILE = BASE_DIR / ".env"
+
+if ENV_FILE.exists():
+    with open(ENV_FILE, "r", encoding="utf-8-sig") as env_file:
+        for line in env_file:
+            line = line.strip()
+
+            # Ignore blank lines and comments.
+            if not line or line.startswith("#"):
+                continue
+
+            # Read KEY=VALUE settings.
+            if "=" in line:
+                key, value = line.split("=", 1)
+
+                key = key.strip()
+                value = value.strip().strip('"').strip("'")
+
+                if key:
+                    os.environ.setdefault(key, value)
 
 # --------------------------------------------------
 # SECURITY SETTINGS

@@ -31,7 +31,12 @@ Customer Registration | NityaAahar
                 everyday meals and tiffin services.
             </p>
         </div>
-
+{% if success_message %}
+    <div class="register-success">
+        {{ success_message }}
+        <a href="/user/login/">Login here</a>
+    </div>
+{% endif %}
         <!-- Display backend validation errors -->
         {% if errors %}
             <div class="register-errors">
