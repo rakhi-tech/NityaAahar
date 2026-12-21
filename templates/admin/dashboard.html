@@ -1,0 +1,175 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NityaAahar | Admin Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            🌿 NityaAahar
+            <span>ADMIN PANEL</span>
+        </div>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <nav>
+            <a href="/" class="nav-link active">▦ Dashboard</a>
+            <a href="/users/" class="nav-link">♙ Customers</a>
+            <a href="#" class="nav-link">🍱 Meal Plans</a>
+            <a href="#" class="nav-link">📅 Subscriptions</a>
+            <a href="#" class="nav-link">⏸ Pause Requests</a>
+            <a href="#" class="nav-link">🚚 Pickup & Delivery</a>
+            <a href="#" class="nav-link">🧾 Tiffin Collection</a>
+            <a href="#" class="nav-link">💰 Billing & Payments</a>
+            <a href="#" class="nav-link">🎁 Credit Management</a>
+            <a href="#" class="nav-link">📊 Reports</a>
+            <a href="#" class="nav-link">⚙️ Settings</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>Administrator</strong>
+            <p>Admin Panel</p>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <header class="navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle"
+                        aria-label="Toggle navigation">☰</button>
+
+                <div>
+                    <h3>Dashboard</h3>
+                    <p>Manage your mess operations</p>
+                </div>
+            </div>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Admin</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <!-- Welcome -->
+            <div class="welcome">
+                <small>ADMIN OVERVIEW</small>
+                <h1>Welcome to NityaAahar! 👋</h1>
+                <p>Here's an overview of your mess management system.</p>
+            </div>
+
+            <!-- Statistics -->
+            <div class="section-title">
+                <h2>Dashboard Overview</h2>
+                <p>Your business at a glance</p>
+            </div>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <p>👥 Total Customers</p>
+                    <h2>—</h2>
+                    <small>Awaiting database integration</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>📋 Active Subscriptions</p>
+                    <h2>—</h2>
+                    <small>Awaiting subscription data</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>🍱 Today's Meals</p>
+                    <h2>—</h2>
+                    <small>Awaiting meal calculations</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>💰 Pending Payments</p>
+                    <h2>—</h2>
+                    <small>Awaiting billing data</small>
+                </div>
+
+            </div>
+
+            <!-- Quick Operations -->
+            <div class="section-title">
+                <h2>Quick Operations</h2>
+                <p>Access your frequently used modules</p>
+            </div>
+
+            <div class="operations">
+
+                <a href="/users/" class="operation-card">
+                    <h3>👥 Manage Customers</h3>
+                    <p>View and manage customer records.</p>
+                </a>
+
+                <div class="operation-card">
+                    <h3>🍛 Meal Planning</h3>
+                    <p>Manage breakfast, lunch and dinner.</p>
+                    <span class="coming-soon">Coming soon</span>
+                </div>
+
+                <div class="operation-card">
+                    <h3>🚚 Delivery Management</h3>
+                    <p>Manage pickup and delivery records.</p>
+                    <span class="coming-soon">Coming soon</span>
+                </div>
+
+                <div class="operation-card">
+                    <h3>💳 Payments</h3>
+                    <p>Track bills and customer payments.</p>
+                    <span class="coming-soon">Coming soon</span>
+                </div>
+
+            </div>
+
+            <!-- Bottom Sections -->
+            <div class="bottom-grid">
+
+                <div class="panel">
+                    <h3>📋 Daily Operations</h3>
+                    <div class="empty-state">
+                        <p>No operational data yet.</p>
+                        <p>Meal counts and collection records will appear here after integration.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>🔔 Recent Activity</h3>
+                    <div class="empty-state">
+                        <p>No recent activity.</p>
+                        <p>System activities will appear here after integration.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <footer class="footer">
+                © 2026 NityaAahar | Mess & Tiffin Management System
+            </footer>
+
+        </section>
+    </main>
+</div>
+
+<script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>
