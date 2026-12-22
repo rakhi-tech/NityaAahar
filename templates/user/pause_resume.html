@@ -1,0 +1,186 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Pause / Resume Meals | NityaAahar{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user.css' %}">
+{% endblock %}
+
+{% block navigation %}
+<a href="/" class="nav-link">Home</a>
+<a href="/user/dashboard/" class="nav-link">Dashboard</a>
+<a href="/user/meal-plan/" class="nav-link">My Meal Plan</a>
+<a href="/user/profile/" class="nav-link">My Profile</a>
+<a href="/user/logout/" class="nav-link">Logout</a>
+{% endblock %}
+
+{% block content %}
+
+<section class="pause-section">
+
+    <div class="pause-heading">
+        <span class="section-label">CUSTOMER PORTAL</span>
+        <h1>Pause / Resume Meals</h1>
+        <p>Manage your meal service dates.</p>
+    </div>
+
+    {% if success_message %}
+    <div class="pause-success">
+        {{ success_message }}
+    </div>
+    {% endif %}
+
+    {% if error_message %}
+    <div class="pause-error">
+        {{ error_message }}
+    </div>
+    {% endif %}
+
+    <div class="pause-card">
+
+        <h2>Request Meal Pause</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden" name="request_type" value="PAUSE">
+
+            <div class="pause-form-group">
+                <label for="pause_start">Pause Start Date</label>
+                <input
+                    type="date"
+                    id="pause_start"
+                    name="pause_start"
+                    min="{{ today|date:'Y-m-d' }}"
+                    required
+                >
+            </div>
+
+            <div class="pause-form-group">
+                <label for="pause_end">Pause End Date</label>
+                <input
+                    type="date"
+                    id="pause_end"
+                    name="pause_end"
+                    required
+                >
+            </div>
+
+            <div class="pause-form-group">
+                <label for="pause_reason">Reason for Pause</label>
+                <textarea
+                    id="pause_reason"
+                    name="pause_reason"
+                    rows="4"
+                    placeholder="Enter your reason"
+                    required
+                ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Submit Pause Request
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="pause-card">
+
+        <h2>Resume Meals</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden" name="request_type" value="RESUME">
+
+            <div class="pause-form-group">
+                <label for="resume_date">Resume From Date</label>
+                <input
+                    type="date"
+                    id="resume_date"
+                    name="resume_date"
+                    min="{{ today|date:'Y-m-d' }}"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Submit Resume Request
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="pause-card">
+
+        <h2>My Request History</h2>
+
+        {% if pause_requests %}
+
+            {% for item in pause_requests %}
+
+                <div class="pause-history-item">
+
+                    <h3>{{ item.request_type }} Request</h3>
+
+                    {% if item.request_type == "PAUSE" %}
+                        <p>
+                            <strong>Start:</strong>
+                            {{ item.start_date }}
+                        </p>
+
+                        <p>
+                            <strong>End:</strong>
+                            {{ item.end_date }}
+                        </p>
+
+                        <p>
+                            <strong>Reason:</strong>
+                            {{ item.reason }}
+                        </p>
+                    {% else %}
+                        <p>
+                            <strong>Resume From:</strong>
+                            {{ item.effective_date }}
+                        </p>
+                    {% endif %}
+
+                    <p>
+                        <strong>Status:</strong>
+                        {{ item.status }}
+                    </p>
+
+                    <hr>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You have not submitted any pause or resume requests yet.</p>
+
+        {% endif %}
+
+    </div>
+
+    <div class="pause-rules">
+        <h3>Important Information</h3>
+        <ul>
+            <li>Pause requests must follow the mess-configured cutoff.</li>
+            <li>Late pause requests are rejected.</li>
+            <li>Requests remain pending until owner approval.</li>
+            <li>Resume requests take effect from the requested date after approval.</li>
+        </ul>
+    </div>
+
+    <a href="/user/dashboard/" class="btn btn-outline">
+        Back to Dashboard
+    </a>
+
+</section>
+
+{% endblock %}

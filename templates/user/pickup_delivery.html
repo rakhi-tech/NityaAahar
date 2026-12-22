@@ -1,0 +1,221 @@
+
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Pickup / Delivery | NityaAahar{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user.css' %}">
+{% endblock %}
+
+{% block navigation %}
+<a href="/" class="nav-link">Home</a>
+<a href="/user/dashboard/" class="nav-link">Dashboard</a>
+<a href="/user/profile/" class="nav-link">My Profile</a>
+{% endblock %}
+
+{% block content %}
+
+<section class="pickup-section">
+
+    <div class="pickup-heading">
+        <span class="section-label">CUSTOMER PORTAL</span>
+        <h1>Pickup / Delivery</h1>
+        <p>Choose how you want to receive your meals.</p>
+    </div>
+
+    {% if success_message %}
+    <div class="pickup-success">
+        {{ success_message }}
+    </div>
+    {% endif %}
+
+    {% if error_message %}
+    <div class="pickup-error">
+        {{ error_message }}
+    </div>
+    {% endif %}
+
+    <div class="pickup-card">
+
+        <h2>Set Your Meal Preference</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="pickup-form-group">
+                <label for="meal_type">Select Meal</label>
+
+                <select id="meal_type" name="meal_type" required>
+                    <option value="">Choose a meal</option>
+                    <option value="BREAKFAST">Breakfast</option>
+                    <option value="LUNCH">Lunch</option>
+                    <option value="DINNER">Dinner</option>
+                </select>
+            </div>
+
+            <div class="pickup-form-group">
+                <label for="service_date">Service Date</label>
+
+                <input
+                    type="date"
+                    id="service_date"
+                    name="service_date"
+                    min="{{ today }}"
+                    required
+                >
+            </div>
+
+            <div class="pickup-form-group">
+
+                <label>
+                    How would you like to receive your meal?
+                </label>
+
+                <label class="pickup-radio">
+                    <input
+                        type="radio"
+                        name="service_method"
+                        value="PICKUP"
+                        required
+                    >
+                    <span>Pickup from Mess</span>
+                </label>
+
+                <label class="pickup-radio">
+                    <input
+                        type="radio"
+                        name="service_method"
+                        value="DELIVERY"
+                        required
+                    >
+                    <span>Home Delivery</span>
+                </label>
+
+            </div>
+
+            <div class="pickup-form-group">
+
+                <label for="delivery_address">
+                    Delivery Address
+                </label>
+
+                <textarea
+                    id="delivery_address"
+                    name="delivery_address"
+                    rows="4"
+                    placeholder="Enter your complete delivery address if you select Home Delivery"
+                ></textarea>
+
+                <small>
+                    Address is required only for home delivery.
+                </small>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Preference
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="pickup-rules">
+
+        <h3>Important Information</h3>
+
+        <ul>
+            <li>
+                Only meals included in your active plan can be selected.
+            </li>
+
+            <li>
+                Your selected date must fall within your subscription period.
+            </li>
+
+            <li>
+                Select one receiving method for each meal and service date.
+            </li>
+
+            <li>
+                Pickup and delivery cannot both be selected for the same
+                meal slot unless split orders are approved.
+            </li>
+
+            <li>
+                Provide a complete address when selecting home delivery.
+            </li>
+
+        </ul>
+
+    </div>
+
+    <div class="pickup-card">
+
+        <h2>My Saved Preferences</h2>
+
+        {% if preferences %}
+
+        <div class="table-responsive">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Service Date</th>
+                        <th>Meal</th>
+                        <th>Method</th>
+                        <th>Delivery Address</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for preference in preferences %}
+
+                    <tr>
+                        <td>{{ preference.service_date }}</td>
+
+                        <td>
+                            {{ preference.meal_type|title }}
+                        </td>
+
+                        <td>
+                            {{ preference.service_method|title }}
+                        </td>
+
+                        <td>
+                            {% if preference.service_method == "DELIVERY" %}
+                                {{ preference.delivery_address }}
+                            {% else %}
+                                Not required
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>
+            You have not saved any pickup or delivery preferences yet.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+    <a href="/user/dashboard/" class="btn btn-outline">
+        Back to Dashboard
+    </a>
+
+</section>
+
+{% endblock %}

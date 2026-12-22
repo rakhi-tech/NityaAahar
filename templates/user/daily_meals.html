@@ -1,0 +1,93 @@
+
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}
+Daily Meals | NityaAahar
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user.css' %}">
+{% endblock %}
+
+{% block navigation %}
+<a href="/" class="nav-link">Home</a>
+<a href="/user/dashboard/" class="nav-link">Dashboard</a>
+<a href="/user/meal-plan/" class="nav-link">My Meal Plan</a>
+<a href="/user/profile/" class="nav-link">My Profile</a>
+<a href="/user/logout/" class="nav-link">Logout</a>
+{% endblock %}
+
+{% block content %}
+
+<section class="daily-meals-section">
+
+    <div class="daily-meals-heading">
+        <span class="section-label">CUSTOMER PORTAL</span>
+        <h1>My Daily Meals</h1>
+        <p>Check the menu published by your mess.</p>
+        <p><strong>Service Date:</strong> {{ selected_date }}</p>
+    </div>
+
+    {% if menu_error %}
+
+        <div class="daily-meals-notice">
+            {{ menu_error }}
+        </div>
+
+    {% elif daily_menu %}
+
+        <div class="daily-meals-grid">
+
+            {% for meal_name, meal_items in daily_menu.meals.items %}
+
+                <div class="daily-meal-card">
+
+                    <span class="daily-meal-time">
+                        {{ meal_name }}
+                    </span>
+
+                    <h2>
+                        {% if meal_name == "BREAKFAST" %}
+                            Morning Meal
+                        {% elif meal_name == "LUNCH" %}
+                            Afternoon Meal
+                        {% elif meal_name == "DINNER" %}
+                            Evening Meal
+                        {% else %}
+                            {{ meal_name }}
+                        {% endif %}
+                    </h2>
+
+                    {% if meal_items %}
+                        <ul>
+                            {% for item in meal_items %}
+                                <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>No menu items added.</p>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="daily-meals-notice">
+            No published meal menu is available for today.
+            Please check again later.
+        </div>
+
+    {% endif %}
+
+    <a href="/user/dashboard/" class="btn btn-outline">
+        Back to Dashboard
+    </a>
+
+</section>
+
+{% endblock %}
