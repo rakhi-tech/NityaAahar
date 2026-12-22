@@ -1,0 +1,334 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NityaAahar | Meal Plans</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <style>
+        .plans-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin: 22px 0;
+        }
+        .plan-stat, .plan-form, .meal-plan-card {
+            background: #fff;
+            border: 1px solid #E7EAE2;
+            border-radius: 15px;
+            padding: 22px;
+            box-shadow: 0 4px 18px rgba(39,65,45,.06);
+        }
+        .plan-stat small { color: #788279; }
+        .plan-stat h2 { color: #3A5A40; margin: 10px 0 0; }
+        .plan-form { margin: 22px 0 30px; }
+        .plan-form h2, .meal-plan-card h3 { color: #3A5A40; }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+        .form-group { margin-bottom: 17px; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #3A5A40;
+            font-weight: 600;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid #DADFCB;
+            border-radius: 9px;
+            font: inherit;
+            background: #F7F8F3;
+        }
+        .form-group textarea { min-height: 90px; resize: vertical; }
+        .meal-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .meal-option {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: #F7F8F3;
+            padding: 11px 15px;
+            border-radius: 9px;
+            color: #3A5A40;
+        }
+        .save-plan-btn {
+            background: #3A5A40;
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            border-radius: 9px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .save-plan-btn:hover { background: #588157; }
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+        .plan-price {
+            font-size: 27px;
+            font-weight: 700;
+            color: #3A5A40;
+            margin: 16px 0;
+        }
+        .meal-badge {
+            display: inline-block;
+            background: #DADFCB;
+            color: #3A5A40;
+            padding: 6px 10px;
+            margin: 5px 4px 5px 0;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .plan-action-form {
+            margin-top: 18px;
+        }
+        .plan-action-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .deactivate-btn {
+            background: #fff0ef;
+            color: #a52b24;
+        }
+        .activate-btn {
+            background: #e5f2e6;
+            color: #2e6b38;
+        }
+        .plan-action-btn:hover {
+            opacity: 0.8;
+        }
+        .plan-status {
+            display: inline-block;
+            background: #e5f2e6;
+            color: #2e6b38;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .form-error {
+            background: #fff0ef;
+            color: #a52b24;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        .empty-plans {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 14px;
+            color: #788279;
+        }
+        @media(max-width: 650px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full { grid-column: auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">NityaAahar<span>ADMIN PANEL</span></div>
+        <p class="menu-title">MAIN MENU</p>
+        <nav>
+            <a href="/" class="nav-link">Dashboard</a>
+            <a href="/users/" class="nav-link">Customers</a>
+            <a href="/plans/" class="nav-link active">Meal Plans</a>
+            <a href="#" class="nav-link">Subscriptions</a>
+            <a href="#" class="nav-link">Pause Requests</a>
+            <a href="#" class="nav-link">Pickup &amp; Delivery</a>
+            <a href="#" class="nav-link">Tiffin Collection</a>
+            <a href="#" class="nav-link">Billing &amp; Payments</a>
+            <a href="#" class="nav-link">Credit Management</a>
+            <a href="#" class="nav-link">Reports</a>
+            <a href="#" class="nav-link">Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <strong>Administrator</strong>
+            <p>Admin Panel</p>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+                <div>
+                    <h3>Meal Plans</h3>
+                    <p>Manage your mess offerings</p>
+                </div>
+            </div>
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <div><strong>Administrator</strong><small>Admin</small></div>
+                <form method="POST" action="{% url 'admin_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="content">
+            <div class="welcome">
+                <small>MEAL MANAGEMENT</small>
+                <h1>Meal Plans</h1>
+                <p>Create and manage the meal plans offered by your mess.</p>
+            </div>
+
+            {% if database_error %}
+                <div class="form-error">{{ database_error }}</div>
+            {% endif %}
+            {% if form_error %}
+                <div class="form-error">{{ form_error }}</div>
+            {% endif %}
+
+            <div class="plans-summary">
+                <div class="plan-stat">
+                    <small>Total Meal Plans</small>
+                    <h2>{{ total_plans }}</h2>
+                </div>
+                <div class="plan-stat">
+                    <small>Available Meal Types</small>
+                    <h2>03</h2>
+                </div>
+            </div>
+
+            <div class="plan-form">
+                <h2>+ Add New Meal Plan</h2>
+                <p>Create a new subscription plan for your customers.</p>
+
+                <form method="POST" action="{% url 'plans' %}">
+                    {% csrf_token %}
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="plan_name">Plan Name *</label>
+                            <input type="text" id="plan_name" name="plan_name"
+                                   maxlength="100" required
+                                   placeholder="e.g. Premium Monthly Plan"
+                                   value="{{ request.POST.plan_name|default:'' }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="price">Price (₹) *</label>
+                            <input type="number" id="price" name="price"
+                                   min="0.01" max="10000000" step="0.01"
+                                   required placeholder="e.g. 3500"
+                                   value="{{ request.POST.price|default:'' }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="duration_days">Duration (Days) *</label>
+                            <input type="number" id="duration_days"
+                                   name="duration_days" min="1" max="3650"
+                                   required placeholder="e.g. 30"
+                                   value="{{ request.POST.duration_days|default:'' }}">
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="description">Description</label>
+                            <textarea id="description" name="description"
+                                      maxlength="500"
+                                      placeholder="Describe what this plan offers...">{{ request.POST.description|default:'' }}</textarea>
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Included Meals *</label>
+                            <div class="meal-options">
+                                <label class="meal-option">
+                                    <input type="checkbox" name="meals_included"
+                                           value="BREAKFAST"> Breakfast
+                                </label>
+                                <label class="meal-option">
+                                    <input type="checkbox" name="meals_included"
+                                           value="LUNCH"> Lunch
+                                </label>
+                                <label class="meal-option">
+                                    <input type="checkbox" name="meals_included"
+                                           value="DINNER"> Dinner
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="save-plan-btn">Save Meal Plan</button>
+                </form>
+            </div>
+
+            <div class="section-title">
+                <h2>Your Meal Plans</h2>
+                <p>Plans registered for your mess</p>
+            </div>
+
+            {% if plans %}
+                <div class="plans-grid">
+                    {% for plan in plans %}
+                        <div class="meal-plan-card">
+                            <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;">
+                                <h3>{{ plan.plan_name }}</h3>
+                                <span class="plan-status">{{ plan.status|title }}</span>
+                            </div>
+                            <p>{{ plan.description|default:"No description available." }}</p>
+                            <div class="plan-price">₹{{ plan.price }}</div>
+                            <p><strong>Duration:</strong> {{ plan.duration_days }} days</p>
+                            <p><strong>Included meals</strong></p>
+                            <div>
+                                {% for meal in plan.meals_included %}
+                                    <span class="meal-badge">{{ meal|title }}</span>
+                                {% empty %}
+                                    Not specified
+                                {% endfor %}
+                            </div>
+
+                            <form method="POST"
+                                  action="{% url 'toggle_plan_status' plan.id %}"
+                                  class="plan-action-form">
+                                {% csrf_token %}
+                                {% if plan.status == "ACTIVE" %}
+                                    <button type="submit"
+                                            class="plan-action-btn deactivate-btn">
+                                        Deactivate Plan
+                                    </button>
+                                {% else %}
+                                    <button type="submit"
+                                            class="plan-action-btn activate-btn">
+                                        Activate Plan
+                                    </button>
+                                {% endif %}
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-plans">
+                    <h3>No Meal Plans Found</h3>
+                    <p>Add your first meal plan using the form above.</p>
+                </div>
+            {% endif %}
+
+            <footer class="footer">
+                &copy; 2026 NityaAahar | Mess &amp; Tiffin Management System
+            </footer>
+        </section>
+    </main>
+</div>
+<script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>

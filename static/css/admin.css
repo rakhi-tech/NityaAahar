@@ -464,3 +464,92 @@ button {
         padding: 19px;
     }
 }
+/* Admin Logout Button */
+.logout-btn {
+    background: #3A5A40;
+    color: #ffffff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 15px;
+}
+
+.logout-btn:hover {
+    background: #588157;
+}
+
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.pause-action-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.pause-action-group form {
+    margin: 0;
+}
+
+.pause-action-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.pause-action-btn:hover {
+    opacity: 0.85;
+}
+
+.approve-btn {
+    background: #3A5A40;
+    color: #FFFFFF;
+}
+
+.reject-btn {
+    background: #FCE8E6;
+    color: #A52A2A;
+}
+.meal-count-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.meal-count-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    background: #F7F8F3;
+    border: 1px solid #E7EAE2;
+    border-radius: 10px;
+}
+
+.meal-count-item span {
+    color: #26352A;
+    font-size: 14px;
+}
+
+.meal-count-item strong {
+    color: #3A5A40;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .meal-count-list {
+        grid-template-columns: 1fr;
+    }
+}

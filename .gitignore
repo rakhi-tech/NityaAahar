@@ -31,3 +31,10 @@ Thumbs.db
 
 # Backup files
 *.backup
+
+# Task backup files
+*.task*-backup
+
+*.broken-backup
+check_atlas_collections.py
+test_atlas_connection.py

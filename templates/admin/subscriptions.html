@@ -1,0 +1,152 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscriptions | NityaAahar</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            NityaAahar
+            <span>ADMIN PANEL</span>
+        </div>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <nav>
+            <a href="/" class="nav-link">Dashboard</a>
+            <a href="/users/" class="nav-link">Customers</a>
+            <a href="/plans/" class="nav-link">Meal Plans</a>
+            <a href="/subscriptions/" class="nav-link active">Subscriptions</a>
+            <a href="#" class="nav-link">Pause Requests</a>
+            <a href="#" class="nav-link">Pickup &amp; Delivery</a>
+            <a href="#" class="nav-link">Tiffin Collection</a>
+            <a href="#" class="nav-link">Billing &amp; Payments</a>
+            <a href="#" class="nav-link">Credit Management</a>
+            <a href="#" class="nav-link">Reports</a>
+            <a href="#" class="nav-link">Settings</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>Administrator</strong>
+            <p>Admin Panel</p>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle"
+                        aria-label="Toggle navigation">&#9776;</button>
+                <div>
+                    <h3>Subscriptions</h3>
+                    <p>Manage customer subscriptions</p>
+                </div>
+            </div>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Admin</small>
+                </div>
+                <form method="POST" action="{% url 'admin_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <div class="welcome">
+                <small>SUBSCRIPTION MANAGEMENT</small>
+                <h1>Customer Subscriptions</h1>
+                <p>View subscription plans, validity and customer status.</p>
+            </div>
+
+            {% if database_error %}
+                <p class="error-message">{{ database_error }}</p>
+            {% endif %}
+
+            <div class="stats">
+                <div class="stat-card">
+                    <p>Total Subscriptions</p>
+                    <h2>{{ total_subscriptions }}</h2>
+                    <small>Recorded subscriptions</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>Active Subscriptions</p>
+                    <h2>{{ active_subscriptions }}</h2>
+                    <small>Currently active</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>Inactive Subscriptions</p>
+                    <h2>{{ inactive_subscriptions }}</h2>
+                    <small>Not currently active</small>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <h2>Subscription Records</h2>
+                <p>Latest 100 subscription records</p>
+            </div>
+
+            <div class="panel">
+                {% if subscriptions %}
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Customer</th>
+                                    <th>Email</th>
+                                    <th>Meal Plan</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in subscriptions %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ item.customer_name }}</td>
+                                    <td>{{ item.customer_email }}</td>
+                                    <td>{{ item.plan_name }}</td>
+                                    <td>{{ item.start_date|date:"d M Y"|default:"—" }}</td>
+                                    <td>{{ item.end_date|date:"d M Y"|default:"—" }}</td>
+                                    <td>{{ item.status_display }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <p>No subscriptions found.</p>
+                        <p>Customer subscription records will appear here.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <footer class="footer">
+                &copy; 2026 NityaAahar | Mess &amp; Tiffin Management System
+            </footer>
+
+        </section>
+    </main>
+</div>
+
+<script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>

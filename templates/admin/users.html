@@ -1,39 +1,335 @@
+﻿{% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>User Management</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NityaAahar | Customer Management</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+
+    <style>
+        .customer-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin: 22px 0 28px;
+        }
+
+        .customer-stat, .customer-panel {
+            background: #fff;
+            border: 1px solid #E7EAE2;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 4px 18px rgba(39,65,45,.06);
+        }
+
+        .customer-stat small {
+            color: #788279;
+            font-size: 12px;
+        }
+
+        .customer-stat h2 {
+            color: #3A5A40;
+            font-size: 28px;
+            margin-top: 12px;
+        }
+
+        .customer-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .customer-tools input, .customer-tools select {
+            padding: 12px 14px;
+            border: 1px solid #DADFCB;
+            border-radius: 9px;
+            background: #F7F8F3;
+            font: inherit;
+        }
+
+        .customer-tools input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .customer-tools select {
+            min-width: 150px;
+        }
+
+        .customer-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        .customer-table th {
+            background: #DADFCB;
+            color: #344536;
+            text-align: left;
+            padding: 14px;
+            font-size: 13px;
+        }
+
+        .customer-table td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        .status-active, .status-inactive {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            color: #2e6b38;
+            background: #e5f2e6;
+        }
+
+        .status-inactive {
+            color: #a52b24;
+            background: #fff0ef;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 25px;
+            color: #788279;
+        }
+
+        .error-message {
+            background: #fff0ef;
+            color: #a52b24;
+            padding: 14px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        @media(max-width: 600px) {
+            .customer-panel { padding: 14px; }
+            .customer-tools input { min-width: 100%; }
+        }
+    </style>
 </head>
+
 <body>
+<div class="layout">
 
-    <h1>User Management</h1>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">NityaAahar<span>ADMIN PANEL</span></div>
+        <p class="menu-title">MAIN MENU</p>
 
-    <input type="text" placeholder="Search Student">
+        <nav>
+            <a href="/" class="nav-link">Dashboard</a>
+            <a href="/users/" class="nav-link active">Customers</a>
+            <a href="/plans/" class="nav-link">Meal Plans</a>
+            <a href="#" class="nav-link">Subscriptions</a>
+            <a href="#" class="nav-link">Pause Requests</a>
+            <a href="#" class="nav-link">Pickup &amp; Delivery</a>
+            <a href="#" class="nav-link">Tiffin Collection</a>
+            <a href="#" class="nav-link">Billing &amp; Payments</a>
+            <a href="#" class="nav-link">Credit Management</a>
+            <a href="#" class="nav-link">Reports</a>
+            <a href="#" class="nav-link">Settings</a>
+        </nav>
 
-    <button>Add Student</button>
+        <div class="sidebar-footer">
+            <strong>Administrator</strong>
+            <p>Admin Panel</p>
+        </div>
+    </aside>
 
-    <table border="1">
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Plan</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
+    <main class="main">
 
-        <tr>
-            <td>1</td>
-            <td>Rakhi</td>
-            <td>rakhi@gmail.com</td>
-            <td>Monthly</td>
-            <td>Active</td>
-            <td>
-                <button>Edit</button>
-                <button>Delete</button>
-            </td>
-        </tr>
+        <header class="navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle"
+                        aria-label="Toggle navigation">&#9776;</button>
+                <div>
+                    <h3>Customers</h3>
+                    <p>Manage your mess customers</p>
+                </div>
+            </div>
 
-    </table>
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Admin</small>
+                </div>
+
+                <form method="POST" action="{% url 'admin_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <div class="welcome">
+                <small>CUSTOMER MANAGEMENT</small>
+                <h1>Manage Your Customers</h1>
+                <p>View and monitor customers registered with your mess.</p>
+            </div>
+
+            {% if database_error %}
+                <div class="error-message">{{ database_error }}</div>
+            {% endif %}
+
+            <div class="customer-summary">
+
+                <div class="customer-stat">
+                    <small>Total Customers</small>
+                    <h2>{{ total_customers }}</h2>
+                </div>
+
+                <div class="customer-stat">
+                    <small>Active Customers</small>
+                    <h2>{{ active_customers }}</h2>
+                </div>
+
+                <div class="customer-stat">
+                    <small>Inactive Customers</small>
+                    <h2>{{ inactive_customers }}</h2>
+                </div>
+
+            </div>
+
+            <div class="section-title">
+                <h2>Customer Directory</h2>
+                <p>Search and filter your registered customers.</p>
+            </div>
+
+            <div class="customer-panel">
+
+                <div class="customer-tools">
+                    <input type="text" id="customerSearch"
+                           placeholder="Search by name, email or phone..."
+                           aria-label="Search customers">
+
+                    <select id="statusFilter" aria-label="Filter by status">
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="customer-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Plan</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="customerTable">
+                            {% for customer in customers %}
+                            <tr>
+                                <td>
+    <a href="{% url 'customer_detail' customer.id %}"
+       style="color:#3A5A40;font-weight:700;text-decoration:underline;">
+        {{ customer.serial }}
+    </a>
+</td>
+                                <td>{{ customer.name }}</td>
+                                <td>{{ customer.email }}</td>
+                                <td>{{ customer.phone }}</td>
+                                <td>{{ customer.plan }}</td>
+                                <td>
+                                    {% if customer.status == "ACTIVE" %}
+                                        <span class="status-active">
+                                            {{ customer.status_display }}
+                                        </span>
+                                    {% else %}
+                                        <span class="status-inactive">
+                                            {{ customer.status_display }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="empty-message">
+                                    No customers found.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="noCustomers" class="empty-message" hidden>
+                    No customers match your search.
+                </p>
+
+            </div>
+
+            <footer class="footer">
+                &copy; 2026 NityaAahar | Mess &amp; Tiffin Management System
+            </footer>
+
+        </section>
+    </main>
+</div>
+
+<script src="{% static 'js/admin.js' %}"></script>
+
+<script>
+    const searchInput = document.getElementById("customerSearch");
+    const statusFilter = document.getElementById("statusFilter");
+    const customerTable = document.getElementById("customerTable");
+    const noCustomers = document.getElementById("noCustomers");
+
+    function filterCustomers() {
+        const search = searchInput.value.toLowerCase().trim();
+        const status = statusFilter.value;
+        const rows = customerTable.querySelectorAll("tr");
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            if (row.cells.length < 6) return;
+
+            const name = row.cells[1].textContent.toLowerCase();
+            const email = row.cells[2].textContent.toLowerCase();
+            const phone = row.cells[3].textContent.toLowerCase();
+            const customerStatus = row.cells[5].textContent.toLowerCase().trim();
+
+            const matchesSearch =
+                name.includes(search) ||
+                email.includes(search) ||
+                phone.includes(search);
+
+            const matchesStatus =
+                status === "all" || customerStatus === status;
+
+            const visible = matchesSearch && matchesStatus;
+            row.style.display = visible ? "" : "none";
+
+            if (visible) visibleCount++;
+        });
+
+        noCustomers.hidden = visibleCount !== 0;
+    }
+
+    searchInput.addEventListener("input", filterCustomers);
+    statusFilter.addEventListener("change", filterCustomers);
+</script>
 
 </body>
 </html>

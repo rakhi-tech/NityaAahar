@@ -6,34 +6,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NityaAahar | Admin Dashboard</title>
-
     <link rel="stylesheet" href="{% static 'css/admin.css' %}">
 </head>
 <body>
 
 <div class="layout">
 
-    <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="brand">
-            🌿 NityaAahar
+            NityaAahar
             <span>ADMIN PANEL</span>
         </div>
 
         <p class="menu-title">MAIN MENU</p>
 
         <nav>
-            <a href="/" class="nav-link active">▦ Dashboard</a>
-            <a href="/users/" class="nav-link">♙ Customers</a>
-            <a href="#" class="nav-link">🍱 Meal Plans</a>
-            <a href="#" class="nav-link">📅 Subscriptions</a>
-            <a href="#" class="nav-link">⏸ Pause Requests</a>
-            <a href="#" class="nav-link">🚚 Pickup & Delivery</a>
-            <a href="#" class="nav-link">🧾 Tiffin Collection</a>
-            <a href="#" class="nav-link">💰 Billing & Payments</a>
-            <a href="#" class="nav-link">🎁 Credit Management</a>
-            <a href="#" class="nav-link">📊 Reports</a>
-            <a href="#" class="nav-link">⚙️ Settings</a>
+            <a href="/" class="nav-link active">Dashboard</a>
+            <a href="/users/" class="nav-link">Customers</a>
+            <a href="/plans/" class="nav-link">Meal Plans</a>
+            <a href="/subscriptions/" class="nav-link">Subscriptions</a>
+            <a href="/pause-requests/" class="nav-link">Pause Requests</a>
+            <a href="#" class="nav-link">Pickup &amp; Delivery</a>
+            <a href="#" class="nav-link">Tiffin Collection</a>
+            <a href="#" class="nav-link">Billing &amp; Payments</a>
+            <a href="#" class="nav-link">Credit Management</a>
+            <a href="#" class="nav-link">Reports</a>
+            <a href="#" class="nav-link">Settings</a>
         </nav>
 
         <div class="sidebar-footer">
@@ -42,7 +40,6 @@
         </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="main">
 
         <header class="navbar">
@@ -62,53 +59,63 @@
                     <strong>Administrator</strong>
                     <small>Admin</small>
                 </div>
+
+                <form method="POST" action="{% url 'admin_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
             </div>
         </header>
 
         <section class="content">
 
-            <!-- Welcome -->
             <div class="welcome">
                 <small>ADMIN OVERVIEW</small>
-                <h1>Welcome to NityaAahar! 👋</h1>
+                <h1>Welcome to NityaAahar!</h1>
                 <p>Here's an overview of your mess management system.</p>
             </div>
 
-            <!-- Statistics -->
             <div class="section-title">
                 <h2>Dashboard Overview</h2>
                 <p>Your business at a glance</p>
             </div>
 
+            {% if dashboard_error %}
+                <p class="error-message">{{ dashboard_error }}</p>
+            {% endif %}
+
             <div class="stats">
 
                 <div class="stat-card">
-                    <p>👥 Total Customers</p>
-                    <h2>—</h2>
-                    <small>Awaiting database integration</small>
+                    <p>Total Customers</p>
+                    <h2>{{ total_customers }}</h2>
+                    <small>Registered customers in your mess</small>
                 </div>
 
                 <div class="stat-card">
-                    <p>📋 Active Subscriptions</p>
-                    <h2>—</h2>
-                    <small>Awaiting subscription data</small>
+                    <p>Active Subscriptions</p>
+                    <h2>{{ active_subscriptions }}</h2>
+                    <small>Currently active subscriptions</small>
                 </div>
 
                 <div class="stat-card">
-                    <p>🍱 Today's Meals</p>
-                    <h2>—</h2>
-                    <small>Awaiting meal calculations</small>
+                    <p>Meal Plans</p>
+                    <h2>{{ total_plans }}</h2>
+                    <small>Plans created for your mess</small>
                 </div>
 
                 <div class="stat-card">
-                    <p>💰 Pending Payments</p>
-                    <h2>—</h2>
-                    <small>Awaiting billing data</small>
+                    <p>Pending Pause Requests</p>
+                    <h2>{{ pending_pause_requests }}</h2>
+                    <small>Requests waiting for review</small>
                 </div>
 
             </div>
 
-            <!-- Quick Operations -->
+
+
+            </div>
+
             <div class="section-title">
                 <h2>Quick Operations</h2>
                 <p>Access your frequently used modules</p>
@@ -117,43 +124,65 @@
             <div class="operations">
 
                 <a href="/users/" class="operation-card">
-                    <h3>👥 Manage Customers</h3>
+                    <h3>Manage Customers</h3>
                     <p>View and manage customer records.</p>
                 </a>
 
                 <div class="operation-card">
-                    <h3>🍛 Meal Planning</h3>
+                    <h3>Meal Planning</h3>
                     <p>Manage breakfast, lunch and dinner.</p>
                     <span class="coming-soon">Coming soon</span>
                 </div>
 
                 <div class="operation-card">
-                    <h3>🚚 Delivery Management</h3>
+                    <h3>Delivery Management</h3>
                     <p>Manage pickup and delivery records.</p>
                     <span class="coming-soon">Coming soon</span>
                 </div>
 
                 <div class="operation-card">
-                    <h3>💳 Payments</h3>
+                    <h3>Payments</h3>
                     <p>Track bills and customer payments.</p>
                     <span class="coming-soon">Coming soon</span>
                 </div>
 
             </div>
 
-            <!-- Bottom Sections -->
             <div class="bottom-grid">
 
                 <div class="panel">
-                    <h3>📋 Daily Operations</h3>
-                    <div class="empty-state">
-                        <p>No operational data yet.</p>
-                        <p>Meal counts and collection records will appear here after integration.</p>
-                    </div>
+                    <h3>Daily Meal Counts</h3>
+                    <p>{{ today_date|date:"d M Y" }}</p>
+
+                    {% if meal_count_error %}
+                        <p class="error-message">{{ meal_count_error }}</p>
+                    {% else %}
+                        <div class="meal-count-list">
+                            <div class="meal-count-item">
+                                <span>Breakfast</span>
+                                <strong>{{ today_meal_counts.BREAKFAST }}</strong>
+                            </div>
+
+                            <div class="meal-count-item">
+                                <span>Lunch</span>
+                                <strong>{{ today_meal_counts.LUNCH }}</strong>
+                            </div>
+
+                            <div class="meal-count-item">
+                                <span>Dinner</span>
+                                <strong>{{ today_meal_counts.DINNER }}</strong>
+                            </div>
+
+                            <div class="meal-count-item">
+                                <span>Total Meals</span>
+                                <strong>{{ today_total_meals }}</strong>
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
 
                 <div class="panel">
-                    <h3>🔔 Recent Activity</h3>
+                    <h3>Recent Activity</h3>
                     <div class="empty-state">
                         <p>No recent activity.</p>
                         <p>System activities will appear here after integration.</p>
@@ -163,7 +192,7 @@
             </div>
 
             <footer class="footer">
-                © 2026 NityaAahar | Mess & Tiffin Management System
+                &copy; 2026 NityaAahar | Mess &amp; Tiffin Management System
             </footer>
 
         </section>
