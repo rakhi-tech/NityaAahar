@@ -1,0 +1,229 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing & Payments | NityaAahar</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+
+<div class="layout">
+<div class="sidebar">
+    <h2 class="brand">NityaAahar</h2>
+    <p class="menu-title">ADMIN PANEL</p>
+
+    <nav>
+        <a href="/" class="nav-link">Dashboard</a>
+        <a href="/users/" class="nav-link">Customers</a>
+        <a href="/plans/" class="nav-link">Meal Plans</a>
+        <a href="/subscriptions/" class="nav-link">Subscriptions</a>
+        <a href="/pause-requests/" class="nav-link">Pause Requests</a>
+        <a href="/pickup-delivery/" class="nav-link">Pickup & Delivery</a>
+        <a href="/billing/" class="nav-link active">Billing & Payments</a>
+    </nav>
+
+    <form class="sidebar-footer" method="POST" action="{% url 'admin_logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn">Logout</button>
+    </form>
+</div>
+
+<main class="content main-content">
+    <header>
+        <h1>Billing & Payments</h1>
+        <p>Manage customer bills and payment balances.</p>
+    </header>
+
+    <section class="stats">
+        <div class="stat-card">
+            <h3>Total Bills</h3>
+            <h2>{{ total_bills }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Amount</h3>
+            <h2>₹{{ total_amount|floatformat:2 }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Paid Amount</h3>
+            <h2>₹{{ paid_amount|floatformat:2 }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending Amount</h3>
+            <h2>₹{{ pending_amount|floatformat:2 }}</h2>
+        </div>
+    </section>
+
+    {% if request.session.billing_message %}
+    <div class="billing-message">
+        <span>{{ request.session.billing_message }}</span>
+    </div>
+    {% endif %}
+
+    <section class="panel">
+        <h2>Active Subscriptions</h2>
+
+        {% if subscriptions %}
+        <div class="table-container">
+            <table class="subscriptions-table">
+                <colgroup>
+                    <col style="width: 24%">
+                    <col style="width: 24%">
+                    <col style="width: 18%">
+                    <col style="width: 18%">
+                    <col style="width: 16%">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Plan</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subscription in subscriptions %}
+                    <tr>
+                        <td>{{ subscription.customer_name }}</td>
+                        <td>{{ subscription.plan_name }}</td>
+                        <td>{{ subscription.start_date|date:"d M Y" }}</td>
+                        <td>{{ subscription.end_date|date:"d M Y" }}</td>
+                        <td>
+                            {% if subscription.bill_exists %}
+                                Bill Generated
+                            {% else %}
+                                <form method="POST" action="{% url 'generate_bill' subscription_id=subscription.subscription_id %}">
+                                    {% csrf_token %}
+                                    <button type="submit">Generate Bill</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>No active subscriptions found.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Customer Bills</h2>
+
+        {% if bills %}
+        <div class="table-container">
+            <table class="customer-bills-table">
+                <colgroup>
+                    <col style="width: 14%">
+                    <col style="width: 23%">
+                    <col style="width: 19%">
+                    <col style="width: 12%">
+                    <col style="width: 10%">
+                    <col style="width: 12%">
+                    <col style="width: 10%">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Email</th>
+                        <th>Plan</th>
+                        <th>Bill Amount</th>
+                        <th>Paid</th>
+                        <th>Pending</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for bill in bills %}
+                    <tr>
+                        <td>{{ bill.customer_name }}</td>
+                        <td>{{ bill.customer_email }}</td>
+                        <td>{{ bill.plan_name }}</td>
+                        <td>₹{{ bill.amount|floatformat:2 }}</td>
+                        <td>₹{{ bill.paid_amount|floatformat:2 }}</td>
+                        <td>₹{{ bill.pending_amount|floatformat:2 }}</td>
+                        <td>
+                            <span class="bill-status {{ bill.status|lower }}">
+                                {{ bill.status }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if bill.pending_amount > 0 and bill.status != "CANCELLED" %}
+                            <details class="payment-details">
+                                <summary class="payment-open-btn">Record Payment</summary>
+
+                                <form method="POST" action="{% url 'record_payment' bill_id=bill.id %}" class="payment-form">
+                                    {% csrf_token %}
+
+                                    <label>Payment Amount (?)</label>
+                                    <input type="number" name="amount" min="0.01" max="{{ bill.pending_amount }}" step="0.01" required>
+
+                                    <label>Payment Method</label>
+                                    <select name="payment_method" class="payment-method" required>
+                                        <option value="CASH">Cash</option>
+                                        <option value="UPI">UPI</option>
+                                    </select>
+
+                                    <div class="upi-reference-field" hidden>
+                                        <label>UPI Transaction Reference</label>
+                                        <input type="text" name="transaction_reference" maxlength="100">
+                                    </div>
+
+                                    <label>Notes</label>
+                                    <textarea name="notes" maxlength="500" rows="2"></textarea>
+
+                                    <button type="submit" class="payment-submit-btn">Submit Payment</button>
+                                </form>
+                            </details>
+                            {% else %}
+                            <span>Payment complete</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>No bills generated yet.</p>
+        {% endif %}
+    </section>
+</main>
+</div>
+
+</body>
+</html>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".payment-form").forEach(function (form) {
+        const methodSelect = form.querySelector(".payment-method");
+        const referenceField = form.querySelector(".upi-reference-field");
+        const referenceInput = referenceField.querySelector(
+            'input[name="transaction_reference"]'
+        );
+
+        function updateReferenceField() {
+            const isUPI = methodSelect.value === "UPI";
+
+            referenceField.hidden = !isUPI;
+            referenceInput.required = isUPI;
+
+            if (!isUPI) {
+                referenceInput.value = "";
+            }
+        }
+
+        methodSelect.addEventListener("change", updateReferenceField);
+        updateReferenceField();
+    });
+});
+</script>
