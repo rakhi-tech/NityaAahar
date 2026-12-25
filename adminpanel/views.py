@@ -706,3 +706,104 @@ def review_pause_request(request, request_id):
 
     return redirect("pause_requests")
 
+
+# ---------------- PICKUP & DELIVERY ----------------
+
+from datetime import date
+from bson.errors import InvalidId
+
+
+@admin_required
+def pickup_delivery_page(request):
+    admin_user = request.admin_user
+    mess_object_id = ObjectId(admin_user["mess_id"])
+
+    selected_date = request.GET.get("service_date", date.today().isoformat())
+
+    try:
+        date.fromisoformat(selected_date)
+    except ValueError:
+        selected_date = date.today().isoformat()
+
+    records = list(
+        db.tiffin_records.find({
+            "mess_id": mess_object_id,
+            "service_date": selected_date,
+        }).sort("meal_type", 1).limit(200)
+    )
+
+    pickup_records = []
+    delivery_records = []
+
+    for record in records:
+        customer = db.users.find_one({
+            "_id": record.get("customer_id"),
+            "mess_id": mess_object_id,
+            "role": "CUSTOMER",
+        })
+
+        if not customer:
+            continue
+
+        item = {
+            "record_id": str(record["_id"]),
+            "customer_name": customer.get("name", "Customer"),
+            "customer_email": customer.get("email", ""),
+            "service_date": record.get("service_date", ""),
+            "meal_type": record.get("meal_type", ""),
+            "service_method": record.get("service_method", ""),
+            "tiffin_status": record.get("tiffin_status", "PENDING"),
+            "delivery_status": record.get("delivery_status", "PENDING"),
+        }
+
+        if item["service_method"] == "PICKUP":
+            pickup_records.append(item)
+        elif item["service_method"] == "DELIVERY":
+            delivery_records.append(item)
+
+    context = {
+        "admin_user": admin_user,
+        "selected_date": selected_date,
+        "pickup_records": pickup_records,
+        "delivery_records": delivery_records,
+        "pickup_count": len(pickup_records),
+        "delivery_count": len(delivery_records),
+    }
+
+    return render(request, "admin/pickup_delivery.html", context)
+
+
+# ---------------- DELIVERY STATUS UPDATE ----------------
+
+@admin_required
+@require_POST
+def update_delivery_status(request, record_id):
+    admin_user = request.admin_user
+
+    if admin_user["role"] not in {"MESS_OWNER", "STAFF"}:
+        return redirect("pickup_delivery")
+
+    try:
+        record_object_id = ObjectId(record_id)
+        mess_object_id = ObjectId(admin_user["mess_id"])
+
+        result = db.tiffin_records.update_one(
+            {
+                "_id": record_object_id,
+                "mess_id": mess_object_id,
+                "service_method": "DELIVERY",
+                "delivery_status": "OUT_FOR_DELIVERY",
+            },
+            {
+                "$set": {
+                    "delivery_status": "DELIVERED",
+                    "updated_at": timezone.now(),
+                }
+            },
+        )
+
+    except (InvalidId, ValueError, TypeError, PyMongoError):
+        return redirect("pickup_delivery")
+
+    return redirect("pickup_delivery")
+
