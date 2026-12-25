@@ -1,0 +1,226 @@
+
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Customer Dashboard | NityaAahar{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user.css' %}">
+{% endblock %}
+
+{% block navigation %}
+<a href="/" class="nav-link">Home</a>
+<a href="/user/dashboard/" class="nav-link">Dashboard</a>
+<a href="/user/profile/" class="nav-link">My Profile</a>
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-container">
+
+    <div class="dashboard-welcome">
+        <div>
+            <span class="section-label">CUSTOMER PORTAL</span>
+            <h1>Welcome Back!</h1>
+            <p>Manage your meals and tiffin services easily.</p>
+        </div>
+
+        <div class="dashboard-date">
+            <span>YOUR MESS SERVICE</span>
+            <strong>NityaAahar</strong>
+        </div>
+    </div>
+
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <div class="stat-icon">🍱</div>
+            <div>
+                <p>My Meal Plan</p>
+                <h2>Monthly Plan</h2>
+                <span>Demo Information</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div>
+                <p>Subscription Status</p>
+                <h2>Active</h2>
+                <span>Demo Information</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div>
+                <p>Pending Balance</p>
+                <h2>₹0</h2>
+                <span>Demo Information</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🥡</div>
+            <div>
+                <p>Tiffin Status</p>
+                <h2>Pending</h2>
+                <span>Demo Information</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="dashboard-main">
+
+        <div class="dashboard-card">
+            <div class="dashboard-card-heading">
+                <h2>Today's Meals</h2>
+                <a href="/user/daily-meals/">View All</a>
+            </div>
+
+            <div class="meal-list">
+
+                <div class="meal-item">
+                    <span class="meal-emoji">🌅</span>
+                    <div>
+                        <h3>Breakfast</h3>
+                        <p>Poha, Tea and Banana</p>
+                    </div>
+                    <span class="meal-status">Included</span>
+                </div>
+
+                <div class="meal-item">
+                    <span class="meal-emoji">☀️</span>
+                    <div>
+                        <h3>Lunch</h3>
+                        <p>Chapati, Dal, Rice and Vegetable</p>
+                    </div>
+                    <span class="meal-status">Included</span>
+                </div>
+
+                <div class="meal-item">
+                    <span class="meal-emoji">🌙</span>
+                    <div>
+                        <h3>Dinner</h3>
+                        <p>Not included in demo plan</p>
+                    </div>
+                    <span class="meal-status not-included">Not Included</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="dashboard-card-heading">
+                <h2>My Subscription</h2>
+                <a href="/user/meal-plan/">View Plan</a>
+            </div>
+
+            <div class="subscription-info">
+                <h3>Monthly Regular Plan</h3>
+                <p>Plan Price: ₹3,000 (Demo)</p>
+                <p>Duration: 30 Days (Demo)</p>
+                <p>Plan Status: Active (Demo)</p>
+
+                <a href="/user/meal-plan/" class="btn btn-primary">
+                    View My Meal Plan
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="dashboard-card dashboard-quick-actions">
+
+        <div class="dashboard-card-heading">
+            <h2>Quick Actions</h2>
+        </div>
+
+        <div class="dashboard-actions">
+
+            <a href="/user/meal-plan/" class="dashboard-action">
+                <span>🍽️</span>
+                <div>
+                    <h3>My Meal Plan</h3>
+                    <p>View your assigned meal plan.</p>
+                </div>
+            </a>
+
+            <a href="/user/daily-meals/" class="dashboard-action">
+                <span>🥗</span>
+                <div>
+                    <h3>Daily Meals</h3>
+                    <p>Check breakfast, lunch and dinner.</p>
+                </div>
+            </a>
+
+            <a href="/user/pause-resume/" class="dashboard-action">
+                <span>⏸️</span>
+                <div>
+                    <h3>Pause / Resume</h3>
+                    <p>Manage your meal subscription.</p>
+                </div>
+            </a>
+
+            <a href="/user/pickup-delivery/" class="dashboard-action">
+                <span>🚚</span>
+                <div>
+                    <h3>Pickup / Delivery</h3>
+                    <p>Manage your meal delivery preference.</p>
+                </div>
+            </a>
+
+            <a href="/user/tiffin-status/" class="dashboard-action">
+                <span>🥡</span>
+                <div>
+                    <h3>Tiffin Status</h3>
+                    <p>Check your tiffin collection status.</p>
+                </div>
+            </a>
+
+            <a href="/user/bills-payments/" class="dashboard-action">
+    <span>💳</span>
+    <div>
+        <h3>Bills & Payments</h3>
+        <p>View your bills and payment history.</p>
+    </div>
+</a>
+
+            <a href="/user/credits/" class="dashboard-action">
+                <span>🎁</span>
+                <div>
+                    <h3>Credits</h3>
+                    <p>Check your available credits.</p>
+                </div>
+            </a>
+
+            <a href="/user/notifications/" class="dashboard-action">
+                <span>🔔</span>
+                <div>
+                    <h3>Notifications</h3>
+                    <p>View important service updates.</p>
+                </div>
+            </a>
+
+            <a href="/user/profile/" class="dashboard-action">
+                <span>👤</span>
+                <div>
+                    <h3>My Profile</h3>
+                    <p>View your personal information.</p>
+                </div>
+            </a>
+
+        </div>
+    </div>
+
+    <div class="dashboard-notice">
+        <strong>Demo Dashboard:</strong>
+        The displayed subscription, meals, balance and tiffin
+        information are fictional examples. Actual customer
+        information will be displayed after MongoDB integration.
+    </div>
+
+</section>
+
+{% endblock %}

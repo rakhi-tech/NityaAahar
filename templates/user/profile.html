@@ -1,0 +1,100 @@
+
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}
+My Profile | NityaAahar
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user.css' %}">
+{% endblock %}
+
+{% block navigation %}
+<a href="/" class="nav-link">Home</a>
+<a href="/user/dashboard/" class="nav-link">Dashboard</a>
+<a href="/user/logout/" class="btn btn-outline">Logout</a>
+{% endblock %}
+
+{% block content %}
+
+<section class="profile-section">
+
+    <div class="profile-heading">
+        <span class="section-label">CUSTOMER PORTAL</span>
+        <h1>My Profile</h1>
+        <p>View your personal and mess account information.</p>
+    </div>
+
+    <div class="profile-card">
+
+        <div class="profile-top">
+            <div class="profile-avatar">N</div>
+
+            <div>
+                <h2>{{ customer.full_name }}</h2>
+                <p>Customer Account</p>
+                <span class="profile-status">
+                    {{ customer.status|default:"Unknown" }}
+                </span>
+            </div>
+        </div>
+
+        <div class="profile-information">
+
+            <h3>Personal Information</h3>
+
+            <div class="profile-row">
+                <span>Full Name</span>
+                <strong>{{ customer.full_name|default:"Not available" }}</strong>
+            </div>
+
+            <div class="profile-row">
+                <span>Email Address</span>
+                <strong>{{ customer.email|default:"Not available" }}</strong>
+            </div>
+
+            <div class="profile-row">
+                <span>Mobile Number</span>
+                <strong>{{ customer.phone|default:"Not available" }}</strong>
+            </div>
+
+        </div>
+
+        <div class="profile-information">
+
+            <h3>Mess Information</h3>
+
+            <div class="profile-row">
+                <span>Mess Name</span>
+                <strong>{{ mess.mess_name|default:"Not assigned" }}</strong>
+            </div>
+
+            <div class="profile-row">
+                <span>Mess Registration Code</span>
+                <strong>{{ mess.mess_code|default:"Not assigned" }}</strong>
+            </div>
+
+            <div class="profile-row">
+                <span>Account Status</span>
+                <strong>{{ customer.status|default:"Unknown" }}</strong>
+            </div>
+
+        </div>
+
+        <div class="profile-notice">
+            Your personal and mess account information is loaded
+            from your registered customer account.
+        </div>
+
+        <div class="profile-buttons">
+            <a href="/user/dashboard/" class="btn btn-primary">
+                Back to Dashboard
+            </a>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
