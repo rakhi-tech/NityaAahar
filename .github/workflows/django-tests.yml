@@ -17,6 +17,12 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    env:
+      DJANGO_SECRET_KEY: "ci-only-test-key-not-for-production"
+      DJANGO_DEBUG: "True"
+      MONGODB_URI: "mongodb://127.0.0.1:27017"
+      MONGODB_DATABASE: "nityaahaar_ci"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
