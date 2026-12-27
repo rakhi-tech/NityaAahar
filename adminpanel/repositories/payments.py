@@ -193,3 +193,36 @@ def record_payment(
 
     except (InvalidOperation, TypeError, KeyError, PyMongoError):
         return False, "Unable to record payment. Please try again.", None
+
+
+def get_bill_payment_history(bill_id, mess_id=None):
+    """
+    Return successful payment records for one authorized bill.
+    """
+    try:
+        bill_object_id = ObjectId(bill_id)
+
+        payment_filter = {
+            "bill_id": bill_object_id,
+            "status": "SUCCESS",
+        }
+
+        if mess_id is not None:
+            payment_filter["mess_id"] = ObjectId(mess_id)
+
+        _, payments_collection = get_billing_collections()
+
+        payments = list(
+            payments_collection.find(payment_filter)
+            .sort("created_at", -1)
+            .limit(100)
+        )
+
+        for payment in payments:
+            payment["id"] = str(payment["_id"])
+            payment["amount"] = float(payment.get("amount", 0))
+
+        return payments
+
+    except (InvalidId, TypeError, ValueError, PyMongoError):
+        return []
