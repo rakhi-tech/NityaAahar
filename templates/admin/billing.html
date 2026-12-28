@@ -44,17 +44,17 @@
 
         <div class="stat-card">
             <h3>Total Amount</h3>
-            <h2>₹{{ total_amount|floatformat:2 }}</h2>
+            <h2>&#8377;{{ total_amount|floatformat:2 }}</h2>
         </div>
 
         <div class="stat-card">
             <h3>Paid Amount</h3>
-            <h2>₹{{ paid_amount|floatformat:2 }}</h2>
+            <h2>&#8377;{{ paid_amount|floatformat:2 }}</h2>
         </div>
 
         <div class="stat-card">
             <h3>Pending Amount</h3>
-            <h2>₹{{ pending_amount|floatformat:2 }}</h2>
+            <h2>&#8377;{{ pending_amount|floatformat:2 }}</h2>
         </div>
     </section>
 
@@ -76,6 +76,7 @@
                     <col style="width: 18%">
                     <col style="width: 18%">
                     <col style="width: 16%">
+                    <col style="width: 15%">
                 </colgroup>
                 <thead>
                     <tr>
@@ -127,6 +128,7 @@
                     <col style="width: 10%">
                     <col style="width: 12%">
                     <col style="width: 10%">
+                    <col style="width: 15%">
                 </colgroup>
                 <thead>
                     <tr>
@@ -137,6 +139,7 @@
                         <th>Paid</th>
                         <th>Pending</th>
                         <th>Status</th>
+                        <th>Actions & History</th>
                     </tr>
                 </thead>
 
@@ -146,9 +149,9 @@
                         <td>{{ bill.customer_name }}</td>
                         <td>{{ bill.customer_email }}</td>
                         <td>{{ bill.plan_name }}</td>
-                        <td>₹{{ bill.amount|floatformat:2 }}</td>
-                        <td>₹{{ bill.paid_amount|floatformat:2 }}</td>
-                        <td>₹{{ bill.pending_amount|floatformat:2 }}</td>
+                        <td>&#8377;{{ bill.amount|floatformat:2 }}</td>
+                        <td>&#8377;{{ bill.paid_amount|floatformat:2 }}</td>
+                        <td>&#8377;{{ bill.pending_amount|floatformat:2 }}</td>
                         <td>
                             <span class="bill-status {{ bill.status|lower }}">
                                 {{ bill.status }}
@@ -162,7 +165,7 @@
                                 <form method="POST" action="{% url 'record_payment' bill_id=bill.id %}" class="payment-form">
                                     {% csrf_token %}
 
-                                    <label>Payment Amount (?)</label>
+                                    <label>Payment Amount (&#8377;)</label>
                                     <input type="number" name="amount" min="0.01" max="{{ bill.pending_amount }}" step="0.01" required>
 
                                     <label>Payment Method</label>
@@ -185,7 +188,27 @@
                             {% else %}
                             <span>Payment complete</span>
                             {% endif %}
-                        </td>
+
+                            <details class="payment-details">
+                                <summary class="payment-open-btn">Payment History</summary>
+                                {% if bill.payments %}
+                                    {% for payment in bill.payments %}
+                                    <div class="payment-history-item">
+                                        <p><strong>Amount:</strong> &#8377;{{ payment.amount|floatformat:2 }}</p>
+                                        <p><strong>Method:</strong> {{ payment.payment_method }}</p>
+                                        <p><strong>Reference:</strong> {{ payment.transaction_reference|default:"N/A" }}</p>
+                                        <p><strong>Status:</strong> {{ payment.status }}</p>
+                                        <p><strong>Date:</strong> {{ payment.created_at|date:"d M Y, h:i A" }}</p>
+                                        {% if payment.notes %}
+                                        <p><strong>Notes:</strong> {{ payment.notes }}</p>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <p>No payment history available.</p>
+                                {% endif %}
+                            </details>
+</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -227,3 +250,10 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 </script>
+
+
+
+
+
+
+
