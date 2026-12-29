@@ -1,0 +1,70 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login | NityaAahar</title>
+    <link rel="stylesheet" href="{% static 'css/user.css' %}">
+</head>
+<body>
+
+<div class="user-auth-page">
+    <div class="user-auth-card">
+
+        <div class="user-brand">
+            <h1>NityaAahar</h1>
+            <p>Your daily meals, managed simply.</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="user-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% if error %}
+            <div class="user-message">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'customer_login' %}">
+            {% csrf_token %}
+
+            <div class="user-form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="user-form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="user-primary-button">
+                Login
+            </button>
+        </form>
+
+        <div class="user-footer">
+            <p>© 2026 NityaAahar. All rights reserved.</p>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

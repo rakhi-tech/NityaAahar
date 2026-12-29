@@ -1,4 +1,4 @@
-"""
+﻿"""
 URL configuration for config project.
 
 The `urlpatterns` list routes URLs to views. For more information please see:
@@ -21,4 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('adminpanel.urls')),
     path('api/', include('accounts.urls')),
+    path('customer/', include('userpanel.urls')),
 ]

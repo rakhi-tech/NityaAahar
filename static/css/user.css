@@ -1,0 +1,266 @@
+﻿/* NityaAahar Customer Portal */
+
+:root {
+    --primary: #3A5A40;
+    --secondary: #588157;
+    --light-green: #DADFCB;
+    --background: #F7F8F3;
+    --gold: #E9C46A;
+    --white: #FFFFFF;
+    --text: #26352A;
+    --muted: #788279;
+    --border: #E7EAE2;
+    --shadow: 0 4px 18px rgba(39, 65, 45, 0.07);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+.user-auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.user-auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 36px;
+    box-shadow: var(--shadow);
+}
+
+.user-brand {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.user-brand h1 {
+    color: var(--primary);
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.user-brand p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.user-form-group {
+    margin-bottom: 18px;
+}
+
+.user-form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.user-form-group input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    font-size: 15px;
+}
+
+.user-form-group input:focus {
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(88, 129, 87, 0.12);
+}
+
+.user-primary-button {
+    width: 100%;
+    border: none;
+    border-radius: 9px;
+    padding: 14px;
+    background: var(--primary);
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.user-primary-button:hover {
+    background: var(--secondary);
+}
+
+.user-message {
+    padding: 12px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    background: #FCE8E6;
+    color: #A12622;
+    font-size: 14px;
+}
+
+.user-footer {
+    margin-top: 22px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media (max-width: 480px) {
+    .user-auth-card {
+        padding: 25px 20px;
+    }
+}
+
+/* Customer Dashboard */
+
+.customer-header {
+    min-height: 75px;
+    padding: 15px 5%;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.customer-brand h2 {
+    color: var(--primary);
+    font-size: 23px;
+}
+
+.customer-brand p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.customer-logout {
+    width: auto;
+    padding: 11px 22px;
+}
+
+.customer-dashboard {
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 5%;
+}
+
+.customer-welcome {
+    padding: 35px;
+    border-radius: 16px;
+    background: var(--light-green);
+    margin-bottom: 35px;
+}
+
+.customer-welcome h1 {
+    color: var(--primary);
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.customer-welcome p {
+    color: var(--text);
+    line-height: 1.6;
+}
+
+.customer-section h2 {
+    color: var(--primary);
+    margin-bottom: 22px;
+    font-size: 23px;
+}
+
+.customer-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.customer-dashboard-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    min-height: 155px;
+}
+
+.customer-dashboard-card h3 {
+    color: var(--primary);
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.customer-dashboard-card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.customer-dashboard-card span {
+    display: inline-block;
+    color: var(--secondary);
+    background: var(--light-green);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.customer-footer {
+    text-align: center;
+    padding: 22px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+}
+
+@media (max-width: 850px) {
+    .customer-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .customer-header {
+        padding: 14px 18px;
+    }
+
+    .customer-dashboard {
+        padding: 25px 18px;
+    }
+
+    .customer-welcome {
+        padding: 25px 20px;
+    }
+
+    .customer-welcome h1 {
+        font-size: 24px;
+    }
+
+    .customer-card-grid {
+        grid-template-columns: 1fr;
+    }
+}

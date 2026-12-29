@@ -1,0 +1,174 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | NityaAahar</title>
+    <link rel="stylesheet" href="{% static 'css/user.css' %}">
+</head>
+<body>
+
+<header class="customer-header">
+    <div class="customer-brand">
+        <h2>NityaAahar</h2>
+        <p>Customer Portal</p>
+    </div>
+
+    <form method="POST" action="{% url 'customer_logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="user-primary-button customer-logout">
+            Logout
+        </button>
+    </form>
+</header>
+
+<main class="customer-dashboard">
+
+    <section class="customer-welcome">
+        <h1>Welcome, {{ customer.full_name|default:"Customer" }}!</h1>
+        <p>Manage your meals and tiffin services from one place.</p>
+    </section>
+
+    <section class="customer-section">
+        <h2>Your Account Information</h2>
+
+        <div class="customer-card-grid">
+
+            <div class="customer-dashboard-card">
+                <h3>Full Name</h3>
+                <p>{{ customer.full_name|default:"Not available" }}</p>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Email Address</h3>
+                <p>{{ customer.email|default:"Not available" }}</p>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Mess ID</h3>
+                <p>{{ customer.mess_id }}</p>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Account Status</h3>
+                <p>{{ customer.status|default:"ACTIVE" }}</p>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Available Credit Balance</h3>
+                <p>INR {{ credit_balance|floatformat:2 }}</p>
+                <span>Available for your meal services</span>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="customer-section">
+        <h2>My Meal Plan</h2>
+
+        {% if subscription %}
+        <div class="customer-card-grid">
+            <div class="customer-dashboard-card">
+                <h3>Plan Name</h3>
+                <p>{{ subscription.plan_name }}</p>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Monthly Price</h3>
+                <p>INR {{ subscription.price }}</p>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Duration</h3>
+                <p>{{ subscription.duration_days }} Days</p>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Included Meals</h3>
+                <p>
+                    {% for meal in subscription.meals_included %}
+                        {{ meal|title }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Start Date</h3>
+                <p>{{ subscription.start_date }}</p>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>End Date</h3>
+                <p>{{ subscription.end_date }}</p>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Subscription Status</h3>
+                <p>{{ subscription.status }}</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="customer-dashboard-card">
+            <h3>No Active Meal Plan</h3>
+            <p>You currently do not have an active subscription.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="customer-section">
+        <h2>Your Services</h2>
+
+        <div class="customer-card-grid">
+
+            <div class="customer-dashboard-card">
+                <h3>My Profile</h3>
+                <p>View and manage your personal information.</p>
+                <span>Coming Soon</span>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>My Meal Plan</h3>
+                <p>View your assigned subscription and meals.</p>
+                <span>Coming Soon</span>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Meal Preferences</h3>
+                <p>Select breakfast, lunch and dinner preferences.</p>
+                <span>Coming Soon</span>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Pause / Resume</h3>
+                <p>Manage your meal service pause requests.</p>
+                <span>Coming Soon</span>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Pickup & Delivery</h3>
+                <p>Check your pickup and delivery preferences.</p>
+                <span>Coming Soon</span>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <h3>Bills & Payments</h3>
+                <p>View bills, payments and pending balances.</p>
+                <span>Coming Soon</span>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<footer class="customer-footer">
+    <p>Â© 2026 NityaAahar. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
+
+
+
+

@@ -1,4 +1,4 @@
-
+﻿
 from pathlib import Path
 import os
 
@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'accounts',
     'adminpanel',
     'pages',
+    'userpanel',
 ]
 
 
@@ -175,3 +176,4 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # --------------------------------------------------
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+

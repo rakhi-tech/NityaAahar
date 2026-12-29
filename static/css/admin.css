@@ -1363,3 +1363,99 @@ body:has(.main-content) {
 .main .table-responsive tbody tr:hover {
     background: #F7F9F4;
 }
+
+/* Tiffin Collection Status Filters */
+.collection-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 18px 0 22px;
+}
+
+.collection-filters button {
+    padding: 10px 18px;
+    border: 1px solid #D8E2D3;
+    border-radius: 7px;
+    background: #F5F8F2;
+    color: #3A5A40;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.collection-filters button:hover,
+.collection-filters button.active {
+    background: #3A5A40;
+    color: #FFFFFF;
+}
+
+.collection-filters button:focus-visible {
+    outline: 2px solid #3A5A40;
+    outline-offset: 3px;
+}
+
+
+/* ================= CREDIT MANAGEMENT ================= */
+
+.credit-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+    max-width: 850px;
+    margin-top: 20px;
+}
+
+.credit-form label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+    color: #344054;
+}
+
+.credit-form input,
+.credit-form select,
+.credit-form textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #344054;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.credit-form textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+.credit-form .credit-full-width {
+    grid-column: 1 / -1;
+}
+
+.credit-form button {
+    justify-self: start;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #176b45;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.credit-form button:hover {
+    background: #105436;
+}
+
+@media (max-width: 650px) {
+    .credit-form {
+        grid-template-columns: 1fr;
+    }
+
+    .credit-form .credit-full-width {
+        grid-column: auto;
+    }
+}
+
