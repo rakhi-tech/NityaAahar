@@ -1,7 +1,6 @@
-import os
+﻿import os
 from pymongo import MongoClient
 
-# Read MongoDB configuration from environment variables
 MONGODB_URI = os.environ.get("MONGODB_URI")
 MONGODB_DATABASE = os.environ.get("MONGODB_DATABASE")
 
@@ -11,14 +10,14 @@ if not MONGODB_URI:
 if not MONGODB_DATABASE:
     raise RuntimeError("MONGODB_DATABASE is not configured in .env")
 
-# Connect to MongoDB Atlas
 client = MongoClient(
     MONGODB_URI,
+    tls=True,
+    tlsCAFile=None,
     serverSelectionTimeoutMS=10000,
     connectTimeoutMS=10000
 )
 
-# Select database
 db = client[MONGODB_DATABASE]
 
 
