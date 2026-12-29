@@ -127,9 +127,19 @@
                                 <td>{{ item.request_type_display }}</td>
                                 <td>{{ item.start_date|default:"?" }}</td>
                                 <td>{{ item.end_date|default:"?" }}</td>
-                                <td>{{ item.effective_date|default:"?" }}</td>
+                                <td>
+    {% if item.request_type == "RESUME" %}
+        <strong>{{ item.effective_date|default:"Not specified" }}</strong>
+    {% else %}
+        {{ item.effective_date|default:"-" }}
+    {% endif %}
+</td>
                                 <td>{{ item.reason|default:"?" }}</td>
-                                <td>{{ item.status_display }}</td>
+                                <td>
+    <span class="pause-status {{ item.status|lower }}">
+        {{ item.status_display }}
+    </span>
+</td>
                                 <td>
                                     {% if item.status == "PENDING" %}
                                         {% if admin_user.role == "MESS_OWNER" or admin_user.role == "STAFF" %}

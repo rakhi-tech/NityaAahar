@@ -1,14 +1,35 @@
-﻿from adminpanel.mongodb import db
+﻿from datetime import date, datetime, time
+
+from django.utils import timezone
+
+from adminpanel.mongodb import db
+
 
 preferences_collection = db["service_preferences"]
 subscriptions_collection = db["subscriptions"]
 plans_collection = db["plans"]
 pause_requests_collection = db["pause_requests"]
 
+
+def _to_date(value):
+    """Convert supported MongoDB date values into Python date."""
+    if isinstance(value, datetime):
+        return value.date()
+
+    if isinstance(value, date):
+        return value
+
+    if isinstance(value, str):
+        try:
+            return date.fromisoformat(value)
+        except ValueError:
+            return None
+
+    return None
+
+
 def get_active_subscription(customer_id, mess_id, service_date):
     """Return the customer's active subscription and its plan for a service date."""
-    from datetime import datetime, time
-
     service_date_start = datetime.combine(service_date, time.min)
     service_date_end = datetime.combine(service_date, time.max)
 
@@ -39,19 +60,70 @@ def get_active_subscription(customer_id, mess_id, service_date):
 
 
 def has_approved_pause(customer_id, mess_id, service_date):
-    """Check whether an approved pause covers the requested service date."""
-    service_date_text = service_date.strftime("%Y-%m-%d")
+    """
+    Check whether an approved pause is active on the service date.
 
-    pause = pause_requests_collection.find_one({
+    An approved resume ends the pause from its effective date.
+    Pending and rejected resume requests do not end a pause.
+    """
+    service_date = _to_date(service_date)
+
+    if not service_date:
+        return False
+
+    pause_requests = pause_requests_collection.find({
         "customer_id": customer_id,
         "mess_id": mess_id,
-        "request_type": "PAUSE",
+        "$or": [
+            {"request_type": "PAUSE"},
+            {"type": "PAUSE"},
+        ],
         "status": "APPROVED",
-        "start_date": {"$lte": service_date_text},
-        "end_date": {"$gte": service_date_text},
     })
 
-    return pause is not None
+    for pause_request in pause_requests:
+        pause_start = _to_date(pause_request.get("start_date"))
+        pause_end = _to_date(pause_request.get("end_date"))
+
+        if not pause_start or not pause_end:
+            continue
+
+        if pause_start > pause_end:
+            continue
+
+        if not (pause_start <= service_date <= pause_end):
+            continue
+
+        resume_requests = pause_requests_collection.find({
+            "customer_id": customer_id,
+            "mess_id": mess_id,
+            "$or": [
+                {"request_type": "RESUME"},
+                {"type": "RESUME"},
+            ],
+            "status": "APPROVED",
+        })
+
+        resumed = False
+
+        for resume_request in resume_requests:
+            effective_date = _to_date(
+                resume_request.get("effective_date")
+            )
+
+            if not effective_date:
+                continue
+
+            if pause_start <= effective_date <= pause_end:
+                if effective_date <= service_date:
+                    resumed = True
+                    break
+
+        if not resumed:
+            return True
+
+    return False
+
 
 def validate_customer_meal(customer_id, mess_id, service_date, meal_type):
     """Validate subscription, plan meal and approved pause."""
@@ -61,7 +133,9 @@ def validate_customer_meal(customer_id, mess_id, service_date, meal_type):
         return False, "Invalid meal type."
 
     subscription_data = get_active_subscription(
-        customer_id, mess_id, service_date
+        customer_id,
+        mess_id,
+        service_date,
     )
 
     if not subscription_data:
@@ -77,9 +151,6 @@ def validate_customer_meal(customer_id, mess_id, service_date, meal_type):
 
     return True, "Meal preference is valid."
 
-from datetime import datetime
-from django.utils import timezone
-
 
 def save_service_preference(
     customer_id,
@@ -94,7 +165,10 @@ def save_service_preference(
         return False, "Invalid service method."
 
     is_valid, message = validate_customer_meal(
-        customer_id, mess_id, service_date, meal_type
+        customer_id,
+        mess_id,
+        service_date,
+        meal_type,
     )
 
     if not is_valid:

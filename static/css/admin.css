@@ -1459,3 +1459,31 @@ body:has(.main-content) {
     }
 }
 
+
+/* Pause and Resume Request Status */
+.pause-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pause-status.pending {
+    background: #FFF2D9;
+    color: #98620C;
+    border: 1px solid #F1D59D;
+}
+
+.pause-status.approved {
+    background: #E5F3E8;
+    color: #2E6B3F;
+    border: 1px solid #B8DCC0;
+}
+
+.pause-status.rejected {
+    background: #FCE8E6;
+    color: #A52A2A;
+    border: 1px solid #EBC1BD;
+}

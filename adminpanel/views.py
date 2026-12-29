@@ -570,7 +570,7 @@ def pause_requests_page(request):
                 {"password": 0},
             )
 
-            request_type = record.get("request_type", "UNKNOWN")
+            request_type = record.get("request_type") or record.get("type", "UNKNOWN")
             status = record.get("status", "UNKNOWN")
 
             requests_list.append({
@@ -651,7 +651,7 @@ def review_pause_request(request, request_id):
         new_status = "APPROVED" if decision == "APPROVE" else "REJECTED"
         reviewed_at = timezone.now()
 
-        if decision == "APPROVE" and pause_request.get("request_type") == "PAUSE":
+        if decision == "APPROVE" and (pause_request.get("request_type") or pause_request.get("type")) == "PAUSE":
             from datetime import datetime, timedelta, timezone as dt_timezone
 
             mess = db.messes.find_one({"_id": mess_object_id})
@@ -682,6 +682,62 @@ def review_pause_request(request, request_id):
             )
 
             if local_created_at > deadline:
+                return redirect("pause_requests")
+
+        elif decision == "APPROVE" and (
+            pause_request.get("request_type") or pause_request.get("type")
+        ) == "RESUME":
+
+            from datetime import date, datetime
+
+            effective_date = pause_request.get("effective_date")
+
+            if not isinstance(effective_date, str):
+                return redirect("pause_requests")
+
+            try:
+                effective_date = date.fromisoformat(effective_date)
+            except ValueError:
+                return redirect("pause_requests")
+
+            customer_id = pause_request.get("customer_id")
+
+            if not isinstance(customer_id, ObjectId):
+                return redirect("pause_requests")
+
+            subscription = db.subscriptions.find_one({
+                "mess_id": mess_object_id,
+                "customer_id": customer_id,
+                "status": "ACTIVE",
+            })
+
+            if not subscription:
+                return redirect("pause_requests")
+
+            def parse_subscription_date(value):
+                if isinstance(value, datetime):
+                    return value.date()
+                if isinstance(value, date):
+                    return value
+                if isinstance(value, str):
+                    try:
+                        return date.fromisoformat(value)
+                    except ValueError:
+                        return None
+                return None
+
+            subscription_start = parse_subscription_date(
+                subscription.get("start_date")
+            )
+            subscription_end = parse_subscription_date(
+                subscription.get("end_date")
+            )
+
+            if (
+                not subscription_start
+                or not subscription_end
+                or not subscription_start <= effective_date <= subscription_end
+            ):
                 return redirect("pause_requests")
 
         result = db.pause_requests.update_one(

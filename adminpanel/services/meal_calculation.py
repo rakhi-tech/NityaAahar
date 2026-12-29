@@ -1,4 +1,4 @@
-﻿from datetime import date, datetime
+from datetime import date, datetime
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -34,7 +34,7 @@ def _to_date(value):
 
 def _is_customer_paused(mess_id, customer_id, service_date):
     """
-    Check approved pause periods for a customer.
+    Check approved pause periods.
 
     An approved resume ends an overlapping pause from its
     effective date. Pending and rejected requests are ignored.
@@ -43,7 +43,10 @@ def _is_customer_paused(mess_id, customer_id, service_date):
     pause_requests = db.pause_requests.find({
         "mess_id": mess_id,
         "customer_id": customer_id,
-        "request_type": "PAUSE",
+        "$or": [
+            {"request_type": "PAUSE"},
+            {"type": "PAUSE"},
+        ],
         "status": "APPROVED",
     })
 
@@ -60,7 +63,10 @@ def _is_customer_paused(mess_id, customer_id, service_date):
         resume_requests = db.pause_requests.find({
             "mess_id": mess_id,
             "customer_id": customer_id,
-            "request_type": "RESUME",
+            "$or": [
+                {"request_type": "RESUME"},
+                {"type": "RESUME"},
+            ],
             "status": "APPROVED",
         })
 
