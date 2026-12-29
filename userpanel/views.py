@@ -75,7 +75,7 @@ def customer_logout(request):
     if request.method != "POST":
         return redirect("customer_dashboard")
 
-    request.session.pop(CUSTOMER_SESSION_KEY, None)
+    request.session.flush()
     return redirect("customer_login")
 
 
