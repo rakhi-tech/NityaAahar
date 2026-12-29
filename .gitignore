@@ -1,0 +1,51 @@
+﻿# ==========================================
+# NityaAahar - Git Ignore Configuration
+# ==========================================
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Django local files
+*.log
+db.sqlite3
+media/
+
+# MongoDB local backups and dumps
+mongodb_backup/
+dump/
+*.bson
+*.metadata.json
+
+# Test and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*.swo
+
