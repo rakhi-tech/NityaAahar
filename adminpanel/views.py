@@ -11,6 +11,8 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from adminpanel.mongodb import db
+from adminpanel.services.billing import generate_subscription_bill
+from adminpanel.repositories.payments import record_payment, get_bill_payment_history
 from adminpanel.services.meal_calculation import get_daily_meal_counts
 from adminpanel.repository import get_dashboard_counts
 from adminpanel.auth_utils import (
@@ -192,7 +194,7 @@ def users_page(request):
                     "name": customer.get("full_name", "Not provided"),
                     "email": customer.get("email", "Not provided"),
                     "phone": customer.get("phone", "Not provided"),
-                    "plan": customer.get("plan", "—"),
+                    "plan": customer.get("plan", "â€”"),
                     "status": status,
                     "status_display": status.replace("_", " ").title(),
                 }
@@ -747,7 +749,7 @@ def pickup_delivery_page(request):
 
         item = {
             "record_id": str(record["_id"]),
-            "customer_name": customer.get("name", "Customer"),
+            "customer_name": customer.get("full_name", "Customer"),
             "customer_email": customer.get("email", ""),
             "service_date": record.get("service_date", ""),
             "meal_type": record.get("meal_type", ""),
@@ -807,3 +809,358 @@ def update_delivery_status(request, record_id):
 
     return redirect("pickup_delivery")
 
+
+# ---------------- TIFFIN COLLECTION STATUS UPDATE ----------------
+
+@admin_required
+@require_POST
+def update_tiffin_collection_status(request, record_id):
+    admin_user = request.admin_user
+
+    if admin_user["role"] not in {"MESS_OWNER", "STAFF"}:
+        return redirect("pickup_delivery")
+
+    try:
+        record_object_id = ObjectId(record_id)
+        mess_object_id = ObjectId(admin_user["mess_id"])
+
+        result = db.tiffin_records.update_one(
+            {
+                "_id": record_object_id,
+                "mess_id": mess_object_id,
+                "tiffin_status": "PENDING",
+                "$or": [
+                    {"service_method": "PICKUP"},
+                    {
+                        "service_method": "DELIVERY",
+                        "delivery_status": "DELIVERED",
+                    },
+                ],
+            },
+            {
+                "$set": {
+                    "tiffin_status": "COLLECTED",
+                    "updated_at": timezone.now(),
+                }
+            },
+        )
+
+        if result.modified_count != 1:
+            return redirect("pickup_delivery")
+
+    except (InvalidId, ValueError, TypeError, PyMongoError):
+        return redirect(f"/pickup-delivery/?service_date={request.POST.get('service_date', '')}")
+
+    selected_date = request.POST.get("service_date", "")
+    if not selected_date:
+        selected_date = date.today().isoformat()
+
+    return redirect(f"/pickup-delivery/?service_date={selected_date}")
+
+
+# ---------------- BILLING PAGE ----------------
+
+@admin_required
+def billing_page(request):
+    admin_user = request.admin_user
+
+    if admin_user["role"] not in {"MESS_OWNER", "STAFF", "SUPER_ADMIN"}:
+        return redirect("dashboard")
+
+    try:
+        if admin_user["role"] == "SUPER_ADMIN":
+            bills = list(
+                db.bills.find().sort("created_at", -1).limit(100)
+            )
+        else:
+            mess_object_id = ObjectId(admin_user["mess_id"])
+            bills = list(
+                db.bills.find({
+                    "mess_id": mess_object_id
+                }).sort("created_at", -1).limit(100)
+            )
+
+    except (InvalidId, ValueError, TypeError, PyMongoError):
+        bills = []
+
+    # Expose MongoDB bill IDs to Django templates.
+    for bill in bills:
+        bill["id"] = str(bill["_id"])
+        bill["payments"] = get_bill_payment_history(
+            bill["id"],
+            mess_id=bill.get("mess_id"),
+        )
+
+    total_bills = len(bills)
+    total_amount = sum(float(bill.get("amount", 0)) for bill in bills)
+    paid_amount = sum(float(bill.get("paid_amount", 0)) for bill in bills)
+    pending_amount = sum(float(bill.get("pending_amount", 0)) for bill in bills)
+
+    try:
+        if admin_user["role"] == "SUPER_ADMIN":
+            subscriptions = list(
+                db.subscriptions.find({
+                    "status": "ACTIVE"
+                }).sort("start_date", -1).limit(100)
+            )
+        else:
+            subscriptions = list(
+                db.subscriptions.find({
+                    "mess_id": ObjectId(admin_user["mess_id"]),
+                    "status": "ACTIVE"
+                }).sort("start_date", -1).limit(100)
+            )
+
+        for subscription in subscriptions:
+            subscription["subscription_id"] = str(subscription["_id"])
+
+            customer = db.users.find_one({
+                "_id": subscription.get("customer_id"),
+                "mess_id": subscription.get("mess_id"),
+                "role": "CUSTOMER"
+            })
+            plan = db.plans.find_one({
+                "_id": subscription.get("plan_id"),
+                "mess_id": subscription.get("mess_id")
+            })
+
+            subscription["customer_name"] = (
+                customer.get("full_name", "Unknown") if customer else "Unknown"
+            )
+            subscription["plan_name"] = (
+                plan.get("plan_name", "Unknown") if plan else "Unknown"
+            )
+            subscription["bill_exists"] = db.bills.find_one({
+                "mess_id": subscription.get("mess_id"),
+                "subscription_id": subscription["_id"]
+            }) is not None
+
+    except (InvalidId, ValueError, TypeError, PyMongoError):
+        subscriptions = []
+
+    context = {
+        "bills": bills,
+        "subscriptions": subscriptions,
+        "total_bills": total_bills,
+        "total_amount": total_amount,
+        "paid_amount": paid_amount,
+        "pending_amount": pending_amount,
+    }
+
+    return render(request, "admin/billing.html", context)
+
+
+# ---------------- GENERATE CUSTOMER BILL ----------------
+
+@admin_required
+@require_POST
+def generate_bill_view(request, subscription_id):
+    admin_user = request.admin_user
+
+    if admin_user["role"] not in {"MESS_OWNER", "SUPER_ADMIN"}:
+        return redirect("billing")
+
+    success, message, bill = generate_subscription_bill(
+        subscription_id,
+        admin_user,
+    )
+
+    request.session["billing_message"] = message
+    request.session["billing_message_type"] = (
+        "success" if success else "error"
+    )
+
+    return redirect("billing")
+
+
+
+# ---------------- RECORD CUSTOMER PAYMENT ----------------
+
+@admin_required
+@require_POST
+def record_payment_view(request, bill_id):
+    admin_user = request.admin_user
+
+    if admin_user["role"] not in {"MESS_OWNER", "SUPER_ADMIN"}:
+        request.session["billing_message"] = (
+            "You do not have permission to record payments."
+        )
+        request.session["billing_message_type"] = "error"
+        return redirect("billing")
+
+    amount = request.POST.get("amount", "")
+    payment_method = request.POST.get("payment_method", "")
+    transaction_reference = request.POST.get(
+        "transaction_reference", ""
+    )
+    notes = request.POST.get("notes", "")
+
+    success, message, payment = record_payment(
+        bill_id=bill_id,
+        admin_user=admin_user,
+        amount=amount,
+        payment_method=payment_method,
+        transaction_reference=transaction_reference,
+        notes=notes,
+    )
+
+    request.session["billing_message"] = message
+    request.session["billing_message_type"] = (
+        "success" if success else "error"
+    )
+
+    return redirect("billing")
+
+
+
+
+
+# ---------------- TIFFIN COLLECTION PAGE ----------------
+
+@admin_required
+def tiffin_collection_page(request):
+    admin_user = request.admin_user
+
+    if admin_user["role"] not in {"MESS_OWNER", "STAFF"}:
+        return redirect("dashboard")
+
+    try:
+        mess_object_id = ObjectId(admin_user["mess_id"])
+
+        records = list(
+            db.tiffin_records.find({
+                "mess_id": mess_object_id
+            }).sort("service_date", -1).limit(200)
+        )
+
+        collection_records = []
+
+        for record in records:
+            customer = db.users.find_one({
+                "_id": record.get("customer_id"),
+                "mess_id": mess_object_id,
+                "role": "CUSTOMER",
+            })
+
+            if not customer:
+                continue
+
+            collection_records.append({
+                "record_id": str(record["_id"]),
+                "customer_name": customer.get("full_name", "Customer"),
+                "customer_email": customer.get("email", ""),
+                "service_date": record.get("service_date", ""),
+                "meal_type": record.get("meal_type", ""),
+                "service_method": record.get("service_method", ""),
+                "tiffin_status": record.get("tiffin_status", "PENDING"),
+                "delivery_status": record.get("delivery_status", "PENDING"),
+            })
+
+    except (InvalidId, ValueError, TypeError, PyMongoError):
+        collection_records = []
+
+    pending_count = sum(1 for item in collection_records if item["tiffin_status"] == "PENDING")
+    collected_count = sum(1 for item in collection_records if item["tiffin_status"] == "COLLECTED")
+
+    context = {
+        "admin_user": admin_user,
+        "collection_records": collection_records,
+        "pending_count": pending_count,
+        "collected_count": collected_count,
+    }
+
+    return render(request, "admin/tiffin_collection.html", context)
+
+
+from adminpanel.repositories.credits import get_customer_credit_history, record_credit
+
+# ---------------- CREDIT MANAGEMENT PAGE ----------------
+
+@admin_required
+def credit_management_page(request):
+    admin_user = request.admin_user
+
+    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
+        return redirect("dashboard")
+
+    try:
+        mess_id = ObjectId(admin_user["mess_id"])
+
+        customers = list(
+            db.users.find({
+                "mess_id": mess_id,
+                "role": "CUSTOMER",
+            }).sort("full_name", 1).limit(200)
+        )
+
+        customer_records = []
+
+        for customer in customers:
+            customer_id = str(customer["_id"])
+            balance = float(customer.get("credit_balance", 0) or 0)
+
+            history = get_customer_credit_history(
+                customer_id,
+                str(mess_id),
+                limit=5,
+            )
+
+            customer_records.append({
+                "customer_id": customer_id,
+                "name": customer.get("full_name", "Customer"),
+                "email": customer.get("email", ""),
+                "credit_balance": balance,
+                "history": history,
+            })
+
+        total_credit = sum(
+            item["credit_balance"] for item in customer_records
+        )
+
+    except (InvalidId, TypeError, ValueError, PyMongoError):
+        customer_records = []
+        total_credit = 0
+
+    context = {
+        "admin_user": admin_user,
+        "customers": customer_records,
+        "total_credit": total_credit,
+        "customer_count": len(customer_records),
+    }
+
+    return render(request, "admin/credit_management.html", context)
+
+
+# ---------------- ADD / DEBIT CUSTOMER CREDIT ----------------
+
+@admin_required
+@require_POST
+def manage_customer_credit(request):
+    admin_user = request.admin_user
+
+    # Only Mess Owner can modify customer credits.
+    if admin_user.get("role") != "MESS_OWNER":
+        request.session["credit_message"] = (
+            "Only Mess Owner can add or debit customer credits."
+        )
+        return redirect("credit_management")
+
+    customer_id = request.POST.get("customer_id", "").strip()
+    amount = request.POST.get("amount", "").strip()
+    transaction_type = request.POST.get("transaction_type", "").strip()
+    reference = request.POST.get("reference", "").strip()
+    notes = request.POST.get("notes", "").strip()
+
+    success, message, entry = record_credit(
+        customer_id=customer_id,
+        mess_id=admin_user.get("mess_id"),
+        amount=amount,
+        transaction_type=transaction_type,
+        recorded_by=admin_user.get("user_id"),
+        reference=reference,
+        notes=notes,
+    )
+
+    request.session["credit_message"] = message
+
+    return redirect("credit_management")

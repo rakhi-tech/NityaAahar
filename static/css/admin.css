@@ -1325,3 +1325,41 @@ body:has(.main-content) {
     color: #0f172a;
 }
 
+
+/* ===== Pickup & Delivery Table Layout Fix ===== */
+.main .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.main .table-responsive table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+.main .table-responsive th,
+.main .table-responsive td {
+    padding: 16px 20px;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+    border-bottom: 1px solid #E7EAE2;
+}
+
+.main .table-responsive th {
+    background: #EEF3E9;
+    color: #3A5A40;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.main .table-responsive td {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.main .table-responsive tbody tr:hover {
+    background: #F7F9F4;
+}
