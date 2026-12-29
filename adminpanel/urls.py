@@ -1,5 +1,4 @@
-
-from django.urls import path
+﻿from django.urls import path
 
 from .views import (
     dashboard,
@@ -14,7 +13,14 @@ from .views import (
     review_pause_request,
     subscriptions_page,
     pickup_delivery_page,
+    tiffin_collection_page,
     update_delivery_status,
+    update_tiffin_collection_status,
+    billing_page,
+    generate_bill_view,
+    record_payment_view,
+    credit_management_page,
+    manage_customer_credit,
 )
 
 urlpatterns = [
@@ -26,9 +32,17 @@ urlpatterns = [
     path("plans/", plans_page, name="plans"),
     path("subscriptions/", subscriptions_page, name="subscriptions"),
     path("pickup-delivery/", pickup_delivery_page, name="pickup_delivery"),
+    path("tiffin-collection/", tiffin_collection_page, name="tiffin_collection"),
+    path("billing/", billing_page, name="billing"),
+    path("credit-management/", credit_management_page, name="credit_management"),
+    path("credit-management/transaction/", manage_customer_credit, name="manage_customer_credit"),
+    path("billing/<str:bill_id>/payment/", record_payment_view, name="record_payment"),
+    path("billing/<str:subscription_id>/generate/", generate_bill_view, name="generate_bill"),
     path("pickup-delivery/<str:record_id>/update/", update_delivery_status, name="update_delivery_status"),
+    path("pickup-delivery/<str:record_id>/collect/", update_tiffin_collection_status, name="update_tiffin_collection_status"),
     path("plans/<str:plan_id>/toggle/", toggle_plan_status, name="toggle_plan_status"),
     path("test/", test_api, name="test_api"),
     path("admin-login/", admin_login, name="admin_login"),
     path("admin-logout/", admin_logout, name="admin_logout"),
 ]
+
