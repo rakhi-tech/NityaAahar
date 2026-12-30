@@ -24,9 +24,16 @@ from .views import (
     manage_customer_credit,
     generate_today_tiffins,
     meal_planning_page,
+    staff_management_page,
+    create_staff_view,
+    update_staff_status_view,
 )
 
 urlpatterns = [
+    path("staff/", staff_management_page, name="staff_management"),
+    path("staff/create/", create_staff_view, name="create_staff"),
+    path("staff/<str:staff_id>/status/", update_staff_status_view, name="update_staff_status"),
+
     path("meal-planning/", meal_planning_page, name="meal_planning"),
     path("generate-today-tiffins/", generate_today_tiffins, name="generate_today_tiffins"),
     path("pause-requests/<str:request_id>/review/", review_pause_request, name="review_pause_request"),

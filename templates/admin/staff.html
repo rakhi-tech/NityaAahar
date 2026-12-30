@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NityaAahar | Staff Management</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h2>NityaAahar</h2>
+            <p>Mess Management</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'users' %}" class="nav-link">Customers</a>
+            <a href="{% url 'plans' %}" class="nav-link">Meal Plans</a>
+            <a href="{% url 'subscriptions' %}" class="nav-link">Subscriptions</a>
+            <a href="{% url 'pause_requests' %}" class="nav-link">Pause Requests</a>
+            <a href="{% url 'meal_planning' %}" class="nav-link">Meal Planning</a>
+            <a href="{% url 'pickup_delivery' %}" class="nav-link">Pickup & Delivery</a>
+            <a href="{% url 'tiffin_collection' %}" class="nav-link">Tiffin Collection</a>
+            <a href="{% url 'billing' %}" class="nav-link">Billing & Payments</a>
+            <a href="{% url 'credit_management' %}" class="nav-link">Credit Management</a>
+            <a href="{% url 'staff_management' %}" class="nav-link active">Staff Management</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>Administrator</strong>
+            <p>Admin Panel</p>
+            <a href="{% url 'admin_logout' %}" class="logout-btn">Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>Staff Management</h1>
+                <p>Manage your mess staff accounts.</p>
+            </div>
+        </header>
+
+        {% if staff_message %}
+            <div class="billing-message">{{ staff_message }}</div>
+        {% endif %}
+
+        {% if error %}
+            <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+        {% if admin_user.role == "MESS_OWNER" %}
+
+        <section class="panel">
+            <h2>Add New Staff</h2>
+
+            <form method="POST" action="{% url 'create_staff' %}" class="credit-form">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name"
+                           maxlength="100" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email"
+                           maxlength="254" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" id="phone" name="phone"
+                           maxlength="20">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Temporary Password</label>
+                    <input type="password" id="password" name="password"
+                           minlength="8" required>
+                </div>
+
+                <button type="submit">Create Staff Account</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Staff Accounts</h2>
+
+            {% if staff_list %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for staff in staff_list %}
+                        <tr>
+                            <td>{{ staff.full_name }}</td>
+                            <td>{{ staff.email }}</td>
+                            <td>{{ staff.phone|default:"-" }}</td>
+                            <td>{{ staff.status }}</td>
+                            <td>
+                                <form method="POST"
+                                      action="{% url 'update_staff_status' staff_id=staff.id %}">
+                                    {% csrf_token %}
+
+                                    {% if staff.status == "ACTIVE" %}
+                                        <input type="hidden" name="status" value="INACTIVE">
+                                        <button type="submit">Deactivate</button>
+                                    {% else %}
+                                        <input type="hidden" name="status" value="ACTIVE">
+                                        <button type="submit">Activate</button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>No staff accounts found.</p>
+                    <p>Create your first staff account using the form above.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        {% endif %}
+
+    </main>
+</div>
+
+<script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>

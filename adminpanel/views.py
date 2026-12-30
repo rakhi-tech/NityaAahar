@@ -1,4 +1,4 @@
-﻿
+
 from bson import ObjectId
 from decimal import Decimal, InvalidOperation
 from pymongo.errors import PyMongoError
@@ -242,7 +242,7 @@ def users_page(request):
                     "name": customer.get("full_name", "Not provided"),
                     "email": customer.get("email", "Not provided"),
                     "phone": customer.get("phone", "Not provided"),
-                    "plan": customer.get("plan", "Ã¢â‚¬â€"),
+                    "plan": customer.get("plan", "Not provided"),
                     "status": status,
                     "status_display": status.replace("_", " ").title(),
                 }
@@ -672,7 +672,7 @@ def pause_requests_page(request):
 def review_pause_request(request, request_id):
     admin_user = request.admin_user
 
-    if admin_user.get("role") != "MESS_OWNER":
+    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
         return redirect("pause_requests")
 
     try:
@@ -887,7 +887,7 @@ def pickup_delivery_page(request):
 def start_delivery(request, record_id):
     admin_user = request.admin_user
 
-    if admin_user.get("role") != "MESS_OWNER":
+    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
         return redirect("pickup_delivery")
 
     try:
@@ -926,7 +926,7 @@ def start_delivery(request, record_id):
 def update_delivery_status(request, record_id):
     admin_user = request.admin_user
 
-    if admin_user.get("role") != "MESS_OWNER":
+    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
         return redirect("pickup_delivery")
 
     selected_date = request.POST.get(

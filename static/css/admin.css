@@ -1540,3 +1540,174 @@ body:has(.main-content) {
 .delivery-action-form button {
     cursor: pointer;
 }
+/* Staff Management Page Layout */
+
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background: var(--background);
+}
+
+.admin-layout > .sidebar {
+    flex: 0 0 255px;
+}
+
+.admin-layout > .main-content {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    padding: 38px 42px;
+}
+
+.admin-layout .main-content > header {
+    display: block;
+    margin-bottom: 28px;
+}
+
+.admin-layout .main-content .panel {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 20px 0;
+    padding: 25px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.admin-layout .main-content .credit-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.admin-layout .main-content .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-layout .main-content .form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+}
+
+.admin-layout .main-content .panel > h2 {
+    margin-bottom: 22px;
+    color: var(--primary);
+}
+
+@media (max-width: 768px) {
+    .admin-layout {
+        display: block;
+    }
+
+    .admin-layout > .main-content {
+        padding: 22px 16px;
+    }
+
+    .admin-layout .main-content .credit-form {
+        grid-template-columns: 1fr;
+    }
+}
+/* Staff Management - Full Screen Layout Fix */
+
+body:has(.admin-layout) {
+    display: block !important;
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.admin-layout {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.admin-layout > .sidebar {
+    display: flex !important;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 255px !important;
+    min-width: 255px !important;
+    min-height: 100vh;
+}
+
+.admin-layout > .main-content {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: calc(100% - 255px) !important;
+    min-width: 0;
+    max-width: none !important;
+    min-height: 100vh;
+    padding: 38px 42px;
+}
+
+@media (max-width: 768px) {
+    .admin-layout {
+        display: block !important;
+    }
+
+    .admin-layout > .sidebar {
+        width: 255px !important;
+        min-width: 255px !important;
+    }
+
+    .admin-layout > .main-content {
+        width: 100% !important;
+        padding: 22px 16px;
+    }
+}
+/* Final Staff Management Layout Correction */
+
+body:has(.admin-layout) .admin-layout {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+}
+
+body:has(.admin-layout) .admin-layout > .sidebar {
+    position: relative !important;
+    flex: 0 0 255px !important;
+    width: 255px !important;
+    min-width: 255px !important;
+    height: auto !important;
+    min-height: 100vh !important;
+}
+
+body:has(.admin-layout) .admin-layout > .main-content {
+    position: relative !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    padding: 38px 42px !important;
+}
+
+@media (max-width: 768px) {
+    body:has(.admin-layout) .admin-layout {
+        display: block !important;
+    }
+
+    body:has(.admin-layout) .admin-layout > .sidebar {
+        width: 255px !important;
+        min-height: auto !important;
+    }
+
+    body:has(.admin-layout) .admin-layout > .main-content {
+        width: 100% !important;
+        padding: 22px 16px !important;
+    }
+}
