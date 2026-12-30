@@ -15,15 +15,18 @@ from .views import (
     pickup_delivery_page,
     tiffin_collection_page,
     update_delivery_status,
+    start_delivery,
     update_tiffin_collection_status,
     billing_page,
     generate_bill_view,
     record_payment_view,
     credit_management_page,
     manage_customer_credit,
+    generate_today_tiffins,
 )
 
 urlpatterns = [
+    path("generate-today-tiffins/", generate_today_tiffins, name="generate_today_tiffins"),
     path("pause-requests/<str:request_id>/review/", review_pause_request, name="review_pause_request"),
     path("pause-requests/", pause_requests_page, name="pause_requests"),
     path("", dashboard, name="dashboard"),
@@ -32,6 +35,7 @@ urlpatterns = [
     path("plans/", plans_page, name="plans"),
     path("subscriptions/", subscriptions_page, name="subscriptions"),
     path("pickup-delivery/", pickup_delivery_page, name="pickup_delivery"),
+    path("pickup-delivery/<str:record_id>/start/", start_delivery, name="start_delivery"),
     path("tiffin-collection/", tiffin_collection_page, name="tiffin_collection"),
     path("billing/", billing_page, name="billing"),
     path("credit-management/", credit_management_page, name="credit_management"),

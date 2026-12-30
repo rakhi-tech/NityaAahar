@@ -14,6 +14,7 @@ from adminpanel.mongodb import db
 from adminpanel.services.billing import generate_subscription_bill
 from adminpanel.repositories.payments import record_payment, get_bill_payment_history
 from adminpanel.services.meal_calculation import get_daily_meal_counts
+from adminpanel.services.tiffin_generation import generate_tiffin_records
 from adminpanel.repository import get_dashboard_counts
 from adminpanel.auth_utils import (
     authenticate_admin,
@@ -78,7 +79,12 @@ def dashboard(request):
 
     today = timezone.localdate()
 
+    tiffin_generation_message = request.session.pop(
+        "tiffin_generation_message", ""
+    )
+
     context = {
+        "tiffin_generation_message": tiffin_generation_message,
         "admin_user": admin_user,
         "total_customers": 0,
         "total_staff": 0,
@@ -139,6 +145,46 @@ def dashboard(request):
         )
 
     return render(request, "admin/dashboard.html", context)
+
+
+@admin_required
+@require_POST
+def generate_today_tiffins(request):
+    admin_user = request.admin_user
+    role = admin_user.get("role")
+    mess_id = admin_user.get("mess_id")
+
+    if role not in {"MESS_OWNER", "STAFF"}:
+        request.session["tiffin_generation_message"] = (
+            "You do not have permission to generate tiffin records."
+        )
+        return redirect("dashboard")
+
+    if not mess_id:
+        request.session["tiffin_generation_message"] = (
+            "Your account is not linked to a mess."
+        )
+        return redirect("dashboard")
+
+    try:
+        result = generate_tiffin_records(
+            mess_id=mess_id,
+            service_date=timezone.localdate(),
+        )
+
+        request.session["tiffin_generation_message"] = (
+            f"Tiffin generation completed. "
+            f"Created: {result['created']}, "
+            f"Skipped: {result['skipped']}, "
+            f"Invalid: {result['invalid']}."
+        )
+
+    except (ValueError, PyMongoError):
+        request.session["tiffin_generation_message"] = (
+            "Unable to generate tiffin records. Please try again."
+        )
+
+    return redirect("dashboard")
 
 
 @admin_required
@@ -807,6 +853,7 @@ def pickup_delivery_page(request):
             "record_id": str(record["_id"]),
             "customer_name": customer.get("full_name", "Customer"),
             "customer_email": customer.get("email", ""),
+            "delivery_address": record.get("delivery_address", ""),
             "service_date": record.get("service_date", ""),
             "meal_type": record.get("meal_type", ""),
             "service_method": record.get("service_method", ""),
@@ -831,6 +878,45 @@ def pickup_delivery_page(request):
     return render(request, "admin/pickup_delivery.html", context)
 
 
+# ---------------- START DELIVERY ----------------
+
+@admin_required
+@require_POST
+def start_delivery(request, record_id):
+    admin_user = request.admin_user
+
+    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
+        return redirect("pickup_delivery")
+
+    try:
+        record_object_id = ObjectId(record_id)
+        mess_object_id = ObjectId(admin_user["mess_id"])
+
+        db.tiffin_records.update_one(
+            {
+                "_id": record_object_id,
+                "mess_id": mess_object_id,
+                "service_method": "DELIVERY",
+                "delivery_status": "PENDING",
+                "tiffin_status": "PENDING",
+            },
+            {
+                "$set": {
+                    "delivery_status": "OUT_FOR_DELIVERY",
+                    "updated_at": timezone.now(),
+                }
+            },
+        )
+
+    except (InvalidId, ValueError, TypeError, PyMongoError):
+        return redirect("pickup_delivery")
+
+    return redirect(
+        f"/pickup-delivery/?service_date="
+        f"{request.POST.get('service_date', date.today().isoformat())}"
+    )
+
+
 # ---------------- DELIVERY STATUS UPDATE ----------------
 
 @admin_required
@@ -838,19 +924,26 @@ def pickup_delivery_page(request):
 def update_delivery_status(request, record_id):
     admin_user = request.admin_user
 
-    if admin_user["role"] not in {"MESS_OWNER", "STAFF"}:
+    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
         return redirect("pickup_delivery")
 
+    selected_date = request.POST.get(
+        "service_date",
+        date.today().isoformat()
+    )
+
     try:
+        date.fromisoformat(selected_date)
         record_object_id = ObjectId(record_id)
         mess_object_id = ObjectId(admin_user["mess_id"])
 
-        result = db.tiffin_records.update_one(
+        db.tiffin_records.update_one(
             {
                 "_id": record_object_id,
                 "mess_id": mess_object_id,
                 "service_method": "DELIVERY",
                 "delivery_status": "OUT_FOR_DELIVERY",
+                "tiffin_status": "PENDING",
             },
             {
                 "$set": {
@@ -861,9 +954,11 @@ def update_delivery_status(request, record_id):
         )
 
     except (InvalidId, ValueError, TypeError, PyMongoError):
-        return redirect("pickup_delivery")
+        selected_date = date.today().isoformat()
 
-    return redirect("pickup_delivery")
+    return redirect(
+        f"/pickup-delivery/?service_date={selected_date}"
+    )
 
 
 # ---------------- TIFFIN COLLECTION STATUS UPDATE ----------------

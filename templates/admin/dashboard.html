@@ -116,6 +116,10 @@
 
             </div>
 
+            {% if tiffin_generation_message %}
+                <p class="success-message">{{ tiffin_generation_message }}</p>
+            {% endif %}
+
             <div class="section-title">
                 <h2>Quick Operations</h2>
                 <p>Access your frequently used modules</p>
@@ -144,6 +148,17 @@
                     <h3>Payments</h3>
                     <p>Track bills and customer payments.</p>
                     <span class="coming-soon">Coming soon</span>
+                </div>
+
+                <div class="operation-card">
+                    <h3>Generate Today's Tiffin Records</h3>
+                    <p>Create tiffin records from saved customer meal preferences.</p>
+                    <form method="POST" action="{% url 'generate_today_tiffins' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="generate-tiffin-btn">
+                            Generate Today's Tiffins
+                        </button>
+                    </form>
                 </div>
 
             </div>

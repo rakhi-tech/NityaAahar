@@ -153,6 +153,7 @@
                             <tr>
                                 <th>Customer</th>
                                 <th>Email</th>
+                                <th>Delivery Address</th>
                                 <th>Meal</th>
                                 <th>Delivery Status</th>
                                 <th>Tiffin Status</th>
@@ -164,6 +165,9 @@
                             <tr>
                                 <td>{{ item.customer_name }}</td>
                                 <td>{{ item.customer_email }}</td>
+                                <td class="delivery-address-cell">
+                                    {{ item.delivery_address|default:"Address not available" }}
+                                </td>
                                 <td>{{ item.meal_type }}</td>
                                 <td>
                                     <span class="status-badge">
@@ -176,7 +180,13 @@
                                     </span>
                                 </td>
                                 <td>
-                                    {% if item.delivery_status == "OUT_FOR_DELIVERY" %}
+                                    {% if item.delivery_status == "PENDING" and item.tiffin_status == "PENDING" %}
+                                    <form method="POST" action="{% url 'start_delivery' item.record_id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="service_date" value="{{ selected_date }}">
+                                        <button type="submit">Start Delivery</button>
+                                    </form>
+                                    {% elif item.delivery_status == "OUT_FOR_DELIVERY" %}
                                     <form method="POST" action="{% url 'update_delivery_status' item.record_id %}">
                                         {% csrf_token %}
                                         <button type="submit">Mark as Delivered</button>
