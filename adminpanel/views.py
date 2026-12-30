@@ -16,6 +16,15 @@ from adminpanel.repositories.payments import record_payment, get_bill_payment_hi
 from adminpanel.services.meal_calculation import get_daily_meal_counts
 from adminpanel.services.tiffin_generation import generate_tiffin_records
 from adminpanel.repository import get_dashboard_counts, get_platform_dashboard_counts
+from adminpanel.repositories.reports import (
+    get_customer_report,
+    get_subscription_report,
+    get_billing_report,
+    get_payment_report,
+    get_tiffin_report,
+    get_credit_report,
+)
+
 from adminpanel.auth_utils import (
     authenticate_admin,
     start_admin_session,
@@ -1533,3 +1542,44 @@ def update_staff_status_view(request, staff_id):
 
 
 
+
+
+@admin_required
+def reports_page(request):
+    """Display authorized mess or platform-level reports."""
+    admin_user = request.admin_user
+    role = admin_user.get("role")
+
+    if role == "SUPER_ADMIN":
+        mess_id = None
+    elif role in {"MESS_OWNER", "STAFF"}:
+        mess_id = admin_user.get("mess_id")
+
+        if not mess_id:
+            return redirect("dashboard")
+    else:
+        return redirect("dashboard")
+
+    try:
+        context = {
+            "admin_user": admin_user,
+            "customer_report": get_customer_report(mess_id),
+            "subscription_report": get_subscription_report(mess_id),
+            "billing_report": get_billing_report(mess_id),
+            "payment_report": get_payment_report(mess_id),
+            "tiffin_report": get_tiffin_report(mess_id),
+            "credit_report": get_credit_report(mess_id),
+        }
+
+    except (ValueError, PyMongoError):
+        return render(
+            request,
+            "admin/reports.html",
+            {
+                "admin_user": admin_user,
+                "report_error": "Unable to load reports. Please try again.",
+            },
+            status=500,
+        )
+
+    return render(request, "admin/reports.html", context)

@@ -1,4 +1,4 @@
-﻿from django.urls import path
+from django.urls import path
 
 from .views import (
     dashboard,
@@ -27,9 +27,11 @@ from .views import (
     staff_management_page,
     create_staff_view,
     update_staff_status_view,
+    reports_page,
 )
 
 urlpatterns = [
+    path("reports/", reports_page, name="reports"),
     path("staff/", staff_management_page, name="staff_management"),
     path("staff/create/", create_staff_view, name="create_staff"),
     path("staff/<str:staff_id>/status/", update_staff_status_view, name="update_staff_status"),
