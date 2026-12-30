@@ -1,0 +1,146 @@
+﻿
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}My Credits | NityaAahar{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user.css' %}">
+<link rel="stylesheet" href="{% static 'css/user_pages.css' %}">
+{% endblock %}
+
+{% block navigation %}
+<a href="/" class="nav-link">Home</a>
+<a href="/user/dashboard/" class="nav-link">Dashboard</a>
+<a href="/user/profile/" class="nav-link">My Profile</a>
+{% endblock %}
+
+{% block content %}
+
+<section class="credits-section">
+
+    <div class="credits-heading">
+        <span class="section-label">CUSTOMER PORTAL</span>
+        <h1>My Credits</h1>
+        <p>View your available credits and credit history.</p>
+    </div>
+
+    {% if credits_error %}
+        <div class="credits-notice">
+            <strong>Unable to load credits:</strong>
+            {{ credits_error }}
+        </div>
+    {% endif %}
+
+    <div class="credits-balance-card">
+        <span>AVAILABLE CREDIT BALANCE</span>
+        <h2 style="display: block; color: white; font-size: 36px; visibility: visible;">
+    &#8377;{{ credit_balance|default:"0"|floatformat:2 }}
+</h2>
+        <p>Your current available credit</p>
+    </div>
+
+    <div class="credits-card">
+
+        <h2>Credit Transaction History</h2>
+
+        <div class="credits-table-wrapper">
+
+            <table class="credits-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Transaction Type</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for transaction in credit_transactions %}
+
+                        <tr>
+
+                            <td>
+                                {% if transaction.created_at %}
+                                    {{ transaction.created_at|date:"d M Y, h:i A" }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if transaction.transaction_type == "CREDIT_ADD" %}
+                                    Credit Added
+                                {% elif transaction.transaction_type == "CREDIT_USE" %}
+                                    Credit Used
+                                {% else %}
+                                    {{ transaction.transaction_type }}
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if transaction.notes %}
+                                    {{ transaction.notes }}
+                                {% elif transaction.reference %}
+                                    {{ transaction.reference }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if transaction.transaction_type == "CREDIT_ADD" %}
+                                    <span class="credit-added">
+                                        + &#8377;{{ transaction.amount|floatformat:2 }}
+                                    </span>
+                                {% else %}
+                                    <span>
+                                        - &#8377;{{ transaction.amount|floatformat:2 }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="4">
+                                No credit transactions found.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="credits-information">
+
+        <h3>About Credits</h3>
+
+        <ul>
+            <li>Extra payments may be recorded as customer credits.</li>
+            <li>Approved meal adjustments may create credits.</li>
+            <li>Credit transactions remain in the transaction history.</li>
+            <li>Credits can be adjusted against future bills according to mess policy.</li>
+        </ul>
+
+    </div>
+
+    <a href="/user/dashboard/" class="btn btn-outline">
+        Back to Dashboard
+    </a>
+
+</section>
+
+{% endblock %}
+
