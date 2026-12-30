@@ -28,8 +28,12 @@
             <a href="/pause-requests/" class="nav-link">Pause Requests</a>
             <a href="/pickup-delivery/" class="nav-link">Pickup &amp; Delivery</a>
             <a href="#" class="nav-link">Tiffin Collection</a>
+            {% if admin_user.role == "MESS_OWNER" or admin_user.role == "SUPER_ADMIN" %}
             <a href="/billing/" class="nav-link">Billing &amp; Payments</a>
-            <a href="#" class="nav-link">Credit Management</a>
+            {% endif %}
+            {% if admin_user.role == "MESS_OWNER" %}
+            <a href="/credit-management/" class="nav-link">Credit Management</a>
+            {% endif %}
             <a href="#" class="nav-link">Reports</a>
             <a href="#" class="nav-link">Settings</a>
         </nav>
@@ -132,11 +136,13 @@
                     <p>View and manage customer records.</p>
                 </a>
 
+                {% if admin_user.role == "MESS_OWNER" %}
                 <a href="{% url 'staff_management' %}" class="operation-card">
                     <h3>Staff Management</h3>
                     <p>Add staff accounts and manage their access status.</p>
                     <span>Open Staff Management</span>
                 </a>
+                {% endif %}
 
                 <a href="{% url 'meal_planning' %}" class="operation-card">
                     <h3>Meal Planning</h3>

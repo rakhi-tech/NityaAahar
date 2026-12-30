@@ -367,6 +367,9 @@ def plans_page(request):
         mess_object_id = ObjectId(mess_id)
 
         if request.method == "POST":
+            if admin_user.get("role") != "MESS_OWNER":
+                return redirect("plans")
+
             plan_name = request.POST.get("plan_name", "").strip()
             description = request.POST.get("description", "").strip()
             price_text = request.POST.get("price", "").strip()
@@ -444,6 +447,9 @@ def plans_page(request):
 def toggle_plan_status(request, plan_id):
     admin_user = request.admin_user
     mess_id = admin_user.get("mess_id")
+
+    if admin_user.get("role") != "MESS_OWNER":
+        return redirect("plans")
 
     if not mess_id:
         return redirect("plans")
@@ -582,6 +588,10 @@ def subscriptions_page(request):
 @admin_required
 def pause_requests_page(request):
     admin_user = request.admin_user
+
+    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
+        return redirect("dashboard")
+
     mess_id = admin_user.get("mess_id")
 
     context = {
@@ -822,7 +832,18 @@ from bson.errors import InvalidId
 @admin_required
 def pickup_delivery_page(request):
     admin_user = request.admin_user
-    mess_object_id = ObjectId(admin_user["mess_id"])
+
+    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
+        return redirect("dashboard")
+
+    mess_id = admin_user.get("mess_id")
+    if not mess_id:
+        return redirect("dashboard")
+
+    try:
+        mess_object_id = ObjectId(mess_id)
+    except (InvalidId, TypeError):
+        return redirect("dashboard")
 
     selected_date = request.GET.get("service_date", date.today().isoformat())
 
@@ -1326,6 +1347,9 @@ from django.shortcuts import render
 @admin_required
 def meal_planning_page(request):
     admin_user = request.admin_user
+
+    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
+        return redirect("dashboard")
 
     mess_id = admin_user.get("mess_id")
     selected_date = request.GET.get(
