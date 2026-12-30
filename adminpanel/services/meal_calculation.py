@@ -1,4 +1,4 @@
-from datetime import date, datetime
+﻿from datetime import date, datetime
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -33,12 +33,7 @@ def _to_date(value):
 
 
 def _is_customer_paused(mess_id, customer_id, service_date):
-    """
-    Check approved pause periods.
-
-    An approved resume ends an overlapping pause from its
-    effective date. Pending and rejected requests are ignored.
-    """
+    """Check approved pause periods and approved resume dates."""
 
     pause_requests = db.pause_requests.find({
         "mess_id": mess_id,
@@ -93,11 +88,11 @@ def _is_customer_paused(mess_id, customer_id, service_date):
 
 def get_daily_meal_counts(mess_id, service_date):
     """
-    Calculate daily meal counts for one mess.
+    Calculate daily meal and service-method counts.
 
-    Only ACTIVE subscriptions and ACTIVE plans are counted.
-    Approved pauses exclude meals until an approved resume
-    becomes effective or the approved pause period ends.
+    Meal counts use active subscriptions and active plans.
+    Pickup and delivery counts use valid saved preferences
+    belonging to eligible subscribed customers.
     """
 
     mess_object_id = _to_object_id(mess_id)
@@ -125,6 +120,8 @@ def get_daily_meal_counts(mess_id, service_date):
         "DINNER": 0,
     }
 
+    eligible_customers = {}
+
     subscriptions = db.subscriptions.find({
         "mess_id": mess_object_id,
         "status": "ACTIVE",
@@ -143,7 +140,6 @@ def get_daily_meal_counts(mess_id, service_date):
         customer_id = _to_object_id(
             subscription.get("customer_id")
         )
-
         plan_id = _to_object_id(
             subscription.get("plan_id")
         )
@@ -172,15 +168,58 @@ def get_daily_meal_counts(mess_id, service_date):
         if not isinstance(meals, list):
             continue
 
+        eligible_meals = set()
+
         for meal in meals:
             meal_name = str(meal).strip().upper()
 
             if meal_name in counts:
                 counts[meal_name] += 1
+                eligible_meals.add(meal_name)
+
+        eligible_customers.setdefault(
+            customer_id, set()
+        ).update(eligible_meals)
+
+    pickup_count = 0
+    delivery_count = 0
+
+    preferences = db.service_preferences.find({
+        "mess_id": mess_object_id,
+        "service_date": service_date.isoformat(),
+    })
+
+    for preference in preferences:
+        customer_id = _to_object_id(
+            preference.get("customer_id")
+        )
+        meal_type = str(
+            preference.get("meal_type", "")
+        ).strip().upper()
+        service_method = str(
+            preference.get("service_method", "")
+        ).strip().upper()
+
+        if customer_id not in eligible_customers:
+            continue
+
+        if meal_type not in eligible_customers[customer_id]:
+            continue
+
+        if service_method == "PICKUP":
+            pickup_count += 1
+
+        elif (
+            service_method == "DELIVERY"
+            and str(preference.get("delivery_address", "")).strip()
+        ):
+            delivery_count += 1
 
     return {
         "service_date": service_date.isoformat(),
         "mess_id": str(mess_object_id),
         "total_meals": sum(counts.values()),
         "meal_counts": counts,
+        "pickup_count": pickup_count,
+        "delivery_count": delivery_count,
     }

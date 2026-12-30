@@ -1315,3 +1315,60 @@ def manage_customer_credit(request):
     request.session["credit_message"] = message
 
     return redirect("credit_management")
+from datetime import date
+
+from django.utils import timezone
+from django.shortcuts import render
+
+
+@admin_required
+def meal_planning_page(request):
+    admin_user = request.admin_user
+
+    mess_id = admin_user.get("mess_id")
+    selected_date = request.GET.get(
+        "service_date",
+        timezone.localdate().isoformat()
+    )
+
+    try:
+        service_date = date.fromisoformat(selected_date)
+    except (ValueError, TypeError):
+        service_date = timezone.localdate()
+        selected_date = service_date.isoformat()
+
+    context = {
+        "admin_user": admin_user,
+        "selected_date": selected_date,
+        "meal_counts": {
+            "BREAKFAST": 0,
+            "LUNCH": 0,
+            "DINNER": 0,
+        },
+        "total_meals": 0,
+    }
+
+    try:
+        if not mess_id:
+            raise ValueError("Mess account is not configured.")
+
+        meal_data = get_daily_meal_counts(
+            mess_id,
+            service_date
+        )
+
+        context["meal_counts"] = meal_data["meal_counts"]
+        context["total_meals"] = meal_data["total_meals"]
+        context["pickup_count"] = meal_data["pickup_count"]
+        context["delivery_count"] = meal_data["delivery_count"]
+
+    except (PyMongoError, ValueError, TypeError):
+        context["meal_planning_error"] = (
+            "Unable to load meal planning data. Please try again."
+        )
+
+    return render(
+        request,
+        "admin/meal_planning.html",
+        context
+    )
