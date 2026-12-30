@@ -1,0 +1,142 @@
+﻿
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Tiffin Status | NityaAahar{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user.css' %}">
+<link rel="stylesheet" href="{% static 'css/user_pages.css' %}">
+{% endblock %}
+
+{% block navigation %}
+<a href="/" class="nav-link">Home</a>
+<a href="/user/dashboard/" class="nav-link">Dashboard</a>
+<a href="/user/profile/" class="nav-link">My Profile</a>
+{% endblock %}
+
+{% block content %}
+
+<section class="tiffin-section">
+
+    <div class="tiffin-heading">
+        <span class="section-label">CUSTOMER PORTAL</span>
+        <h1>My Tiffin Status</h1>
+        <p>Check the collection and delivery status of your tiffin.</p>
+    </div>
+
+    {% if tiffin_error %}
+        <div class="tiffin-notice">
+            <strong>Unable to load records:</strong>
+            {{ tiffin_error }}
+        </div>
+
+    {% elif tiffin_records %}
+
+        <div class="tiffin-card">
+
+            <div class="tiffin-card-heading">
+                <h2>My Tiffin Details</h2>
+                <span>{{ tiffin_records|length }} Records</span>
+            </div>
+
+            {% for record in tiffin_records %}
+
+                <div class="tiffin-row">
+
+                    <div>
+                        <span class="tiffin-label">
+                            {{ record.meal_type|title }}
+                        </span>
+
+                        <p>
+                            Service Date: {{ record.service_date }}
+                        </p>
+
+                        <p>
+                            Service Method:
+                            {{ record.service_method|title }}
+                        </p>
+
+                        {% if record.service_method == "DELIVERY" and record.delivery_status %}
+                            <p>
+                                Delivery Status:
+                                {{ record.delivery_status|title }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <span class="tiffin-status {{ record.tiffin_status|lower }}">
+                        {{ record.tiffin_status|title }}
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="tiffin-card">
+            <div class="tiffin-card-heading">
+                <h2>My Tiffin Details</h2>
+            </div>
+
+            <div class="tiffin-empty-state">
+                <h3>No Tiffin Records Available</h3>
+
+                <p>
+                    Your tiffin collection and delivery records
+                    will appear here once your mess updates them.
+                </p>
+            </div>
+        </div>
+
+    {% endif %}
+
+    <div class="tiffin-information">
+
+        <h3>Understanding Tiffin Status</h3>
+
+        <ul>
+            <li>
+                <strong>PENDING:</strong>
+                Tiffin has not yet been collected.
+            </li>
+
+            <li>
+                <strong>COLLECTED:</strong>
+                Tiffin has been collected.
+            </li>
+
+            <li>
+                <strong>NOT REQUIRED:</strong>
+                No tiffin is required for that meal.
+            </li>
+        </ul>
+
+        <h3>Understanding Delivery Status</h3>
+
+        <ul>
+            <li>
+                <strong>OUT FOR DELIVERY:</strong>
+                Your tiffin is on its way.
+            </li>
+
+            <li>
+                <strong>DELIVERED:</strong>
+                Your tiffin has been delivered.
+            </li>
+        </ul>
+
+    </div>
+
+    <a href="/user/dashboard/" class="btn btn-outline">
+        Back to Dashboard
+    </a>
+
+</section>
+
+{% endblock %}
+
