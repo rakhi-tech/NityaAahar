@@ -1,0 +1,14 @@
+[tool.black]
+line-length = 88
+target-version = ["py313"]
+required-version = "26.1.0"
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    \.git
+  | \.venv
+  | venv
+  | __pycache__
+  | migrations
+)/
+'''
