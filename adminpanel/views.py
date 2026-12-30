@@ -15,7 +15,7 @@ from adminpanel.services.billing import generate_subscription_bill
 from adminpanel.repositories.payments import record_payment, get_bill_payment_history
 from adminpanel.services.meal_calculation import get_daily_meal_counts
 from adminpanel.services.tiffin_generation import generate_tiffin_records
-from adminpanel.repository import get_dashboard_counts
+from adminpanel.repository import get_dashboard_counts, get_platform_dashboard_counts
 from adminpanel.auth_utils import (
     authenticate_admin,
     start_admin_session,
@@ -105,6 +105,18 @@ def dashboard(request):
         "dashboard_error": "",
         "meal_count_error": "",
     }
+
+    if admin_user.get("role") == "SUPER_ADMIN":
+        platform_counts = get_platform_dashboard_counts()
+
+        return render(
+            request,
+            "admin/super_admin_dashboard.html",
+            {
+                "admin_user": admin_user,
+                "platform_counts": platform_counts,
+            },
+        )
 
     if not mess_id:
         context["dashboard_error"] = (
@@ -1518,5 +1530,6 @@ def update_staff_status_view(request, staff_id):
         )
 
     return redirect("staff_management")
+
 
 

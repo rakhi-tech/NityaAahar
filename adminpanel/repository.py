@@ -106,3 +106,28 @@ def get_pending_pause_requests(mess_id, limit=50):
     ).sort("created_at", -1).limit(limit)
 
     return list(cursor)
+
+
+def get_platform_dashboard_counts():
+    """Return platform-wide statistics for authorized Super Admin use."""
+    return {
+        "total_messes": db.messes.count_documents({}),
+        "active_messes": db.messes.count_documents({
+            "status": "ACTIVE"
+        }),
+        "inactive_messes": db.messes.count_documents({
+            "status": "INACTIVE"
+        }),
+        "total_customers": db.users.count_documents({
+            "role": "CUSTOMER"
+        }),
+        "total_staff": db.users.count_documents({
+            "role": "STAFF"
+        }),
+        "active_subscriptions": db.subscriptions.count_documents({
+            "status": "ACTIVE"
+        }),
+        "total_plans": db.plans.count_documents({}),
+        "total_bills": db.bills.count_documents({}),
+        "total_payments": db.payments.count_documents({}),
+    }

@@ -1711,3 +1711,67 @@ body:has(.admin-layout) .admin-layout > .main-content {
         padding: 22px 16px !important;
     }
 }
+
+
+/* Super Admin Platform Dashboard */
+.platform-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 25px;
+}
+
+.platform-stat-card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 14px;
+    border: 1px solid #e8edf3;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.platform-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.platform-stat-card h3 {
+    color: #687386;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 14px;
+}
+
+.platform-stat-card h2 {
+    color: #202b3c;
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.role-badge {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: #e9efff;
+    color: #3157a4;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+@media (max-width: 1000px) {
+    .platform-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .platform-stats-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .platform-stat-card {
+        padding: 20px;
+    }
+}
