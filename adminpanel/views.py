@@ -1,4 +1,4 @@
-
+﻿
 from bson import ObjectId
 from decimal import Decimal, InvalidOperation
 from pymongo.errors import PyMongoError
@@ -242,7 +242,7 @@ def users_page(request):
                     "name": customer.get("full_name", "Not provided"),
                     "email": customer.get("email", "Not provided"),
                     "phone": customer.get("phone", "Not provided"),
-                    "plan": customer.get("plan", "â€”"),
+                    "plan": customer.get("plan", "Ã¢â‚¬â€"),
                     "status": status,
                     "status_display": status.replace("_", " ").title(),
                 }
@@ -672,7 +672,7 @@ def pause_requests_page(request):
 def review_pause_request(request, request_id):
     admin_user = request.admin_user
 
-    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
+    if admin_user.get("role") != "MESS_OWNER":
         return redirect("pause_requests")
 
     try:
@@ -887,7 +887,7 @@ def pickup_delivery_page(request):
 def start_delivery(request, record_id):
     admin_user = request.admin_user
 
-    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
+    if admin_user.get("role") != "MESS_OWNER":
         return redirect("pickup_delivery")
 
     try:
@@ -926,7 +926,7 @@ def start_delivery(request, record_id):
 def update_delivery_status(request, record_id):
     admin_user = request.admin_user
 
-    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
+    if admin_user.get("role") != "MESS_OWNER":
         return redirect("pickup_delivery")
 
     selected_date = request.POST.get(
@@ -1017,7 +1017,7 @@ def update_tiffin_collection_status(request, record_id):
 def billing_page(request):
     admin_user = request.admin_user
 
-    if admin_user["role"] not in {"MESS_OWNER", "STAFF", "SUPER_ADMIN"}:
+    if admin_user["role"] not in {"MESS_OWNER", "SUPER_ADMIN"}:
         return redirect("dashboard")
 
     try:
@@ -1233,7 +1233,7 @@ from adminpanel.repositories.credits import get_customer_credit_history, record_
 def credit_management_page(request):
     admin_user = request.admin_user
 
-    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
+    if admin_user.get("role") != "MESS_OWNER":
         return redirect("dashboard")
 
     try:
@@ -1374,3 +1374,125 @@ def meal_planning_page(request):
         "admin/meal_planning.html",
         context
     )
+
+# Staff Management
+from django.contrib.auth.hashers import make_password
+from django.views.decorators.http import require_http_methods
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+
+from adminpanel.repositories.staff import (
+    get_staff_list,
+    create_staff,
+    update_staff_status,
+)
+
+
+@admin_required
+def staff_management_page(request):
+    admin_user = request.admin_user
+
+    if admin_user.get("role") != "MESS_OWNER":
+        return render(
+            request,
+            "admin/staff.html",
+            {
+                "admin_user": admin_user,
+                "staff_list": [],
+                "error": "Only the Mess Owner can manage staff accounts.",
+            },
+            status=403,
+        )
+
+    message = request.session.pop("staff_message", "")
+
+    try:
+        staff_list = get_staff_list(admin_user.get("mess_id"))
+    except PyMongoError:
+        staff_list = []
+        message = "Unable to load staff accounts. Please try again."
+
+    return render(
+        request,
+        "admin/staff.html",
+        {
+            "admin_user": admin_user,
+            "staff_list": staff_list,
+            "staff_message": message,
+        },
+    )
+
+
+@admin_required
+@require_POST
+def create_staff_view(request):
+    admin_user = request.admin_user
+
+    if admin_user.get("role") != "MESS_OWNER":
+        return redirect("dashboard")
+
+    full_name = request.POST.get("full_name", "").strip()
+    email = request.POST.get("email", "").strip().lower()
+    phone = request.POST.get("phone", "").strip()
+    password = request.POST.get("password", "")
+
+    if len(password) < 8:
+        request.session["staff_message"] = (
+            "Password must contain at least 8 characters."
+        )
+        return redirect("staff_management")
+
+    try:
+        validate_email(email)
+    except ValidationError:
+        request.session["staff_message"] = "Enter a valid email address."
+        return redirect("staff_management")
+
+    password_hash = make_password(password)
+
+    try:
+        success, result = create_staff(
+            full_name=full_name,
+            email=email,
+            phone=phone,
+            password_hash=password_hash,
+            mess_id=admin_user.get("mess_id"),
+            created_by=admin_user.get("user_id"),
+        )
+        request.session["staff_message"] = (
+            "Staff account created successfully."
+            if success else result
+        )
+    except PyMongoError:
+        request.session["staff_message"] = (
+            "Unable to create staff account. Please try again."
+        )
+
+    return redirect("staff_management")
+
+
+@admin_required
+@require_POST
+def update_staff_status_view(request, staff_id):
+    admin_user = request.admin_user
+
+    if admin_user.get("role") != "MESS_OWNER":
+        return redirect("dashboard")
+
+    status = request.POST.get("status", "")
+
+    try:
+        success, message = update_staff_status(
+            staff_id=staff_id,
+            mess_id=admin_user.get("mess_id"),
+            status=status,
+        )
+        request.session["staff_message"] = message
+    except PyMongoError:
+        request.session["staff_message"] = (
+            "Unable to update staff status. Please try again."
+        )
+
+    return redirect("staff_management")
+
+
