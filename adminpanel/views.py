@@ -99,6 +99,8 @@ def dashboard(request):
             "DINNER": 0,
         },
         "today_total_meals": 0,
+        "pickup_count": 0,
+        "delivery_count": 0,
         "today_date": today,
         "dashboard_error": "",
         "meal_count_error": "",
