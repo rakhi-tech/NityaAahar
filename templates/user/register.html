@@ -13,7 +13,7 @@ Customer Registration | NityaAahar
 
 {% block navigation %}
 <a href="/" class="nav-link">Home</a>
-<a href="/user/login/" class="btn btn-outline">Login</a>
+<a href="/login/" class="btn btn-outline">Login</a>
 {% endblock %}
 
 {% block content %}
@@ -35,7 +35,7 @@ Customer Registration | NityaAahar
 {% if success_message %}
     <div class="register-success">
         {{ success_message }}
-        <a href="/user/login/">Login here</a>
+        <a href="/login/">Login here</a>
     </div>
 {% endif %}
         <!-- Display backend validation errors -->
@@ -148,7 +148,7 @@ Customer Registration | NityaAahar
 
         <p class="login-text">
             Already have an account?
-            <a href="/user/login/">Login here</a>
+            <a href="/login/">Login here</a>
         </p>
 
     </div>
@@ -156,4 +156,5 @@ Customer Registration | NityaAahar
 </section>
 
 {% endblock %}
+
 

@@ -19,6 +19,7 @@ urlpatterns = [
     ),
 
     # Customer login
+    path("login/", views.login_page, name="common_login"),
     path(
         "user/login/",
         views.login_page,

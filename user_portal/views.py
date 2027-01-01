@@ -11,6 +11,7 @@ from django.contrib.auth.hashers import make_password, check_password
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from user_portal.decorators import customer_login_required
+from adminpanel.auth_utils import authenticate_admin, start_admin_session
 
 from database.user_repository import (
     find_customer_subscription,
@@ -146,9 +147,12 @@ def register_page(request):
 
 
 def login_page(request):
-    """Check customer credentials and create a login session."""
+    """Authenticate customers and admin roles through one login page."""
 
     errors = []
+
+    if request.session.get("admin_user_id"):
+        return redirect("/admin/")
 
     if request.session.get("user_id"):
         return redirect("/user/dashboard/")
@@ -161,18 +165,23 @@ def login_page(request):
             errors.append("Please enter your email and password.")
         else:
             try:
+                # First check whether this is an authorized admin account.
+                admin_data = authenticate_admin(email, password)
+
+                if admin_data:
+                    start_admin_session(request, admin_data)
+                    return redirect("/admin/")
+
+                # If not an admin, check customer credentials.
                 customer = find_user_by_email(email)
 
                 if customer is None:
                     errors.append("Invalid email or password.")
                 elif customer.get("role") != "CUSTOMER":
-                    errors.append(
-                        "This account cannot access the customer portal."
-                    )
+                    errors.append("Invalid email or password.")
                 elif customer.get("status") != "ACTIVE":
                     errors.append(
-                        "Your account is inactive. "
-                        "Please contact your mess."
+                        "Your account is inactive. Please contact your mess."
                     )
                 elif not check_password(
                     password,
@@ -183,12 +192,11 @@ def login_page(request):
                     request.session.flush()
                     request.session["user_id"] = str(customer["_id"])
                     request.session.set_expiry(3600)
-
                     return redirect("/user/dashboard/")
 
             except (PyMongoError, RuntimeError):
                 errors.append(
-                    "Unable to connect to the database. "
+                    "Unable to connect to the account service. "
                     "Please try again later."
                 )
 
@@ -198,7 +206,7 @@ def login_page(request):
 def logout_page(request):
     """Log out the customer by clearing the session."""
     request.session.flush()
-    return redirect("/user/login/")
+    return redirect("/login/")
 
 
 @customer_login_required

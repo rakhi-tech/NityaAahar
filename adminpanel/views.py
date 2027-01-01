@@ -34,42 +34,8 @@ from adminpanel.auth_utils import (
 
 
 def admin_login(request):
-    if request.method == "GET":
-        if get_current_admin(request):
-            return redirect("dashboard")
-        return render(request, "admin/login.html")
-
-    if request.method == "POST":
-        email = request.POST.get("email", "")
-        password = request.POST.get("password", "")
-
-        try:
-            admin_data = authenticate_admin(email, password)
-
-            if admin_data:
-                start_admin_session(request, admin_data)
-                return redirect("dashboard")
-
-            return render(
-                request,
-                "admin/login.html",
-                {"error": "Invalid email or password."},
-            )
-
-        except PyMongoError:
-            return render(
-                request,
-                "admin/login.html",
-                {
-                    "error": (
-                        "Unable to connect to the account service. "
-                        "Please try again later."
-                    )
-                },
-                status=503,
-            )
-
-    return redirect("admin_login")
+    """Redirect the legacy admin login URL to common login."""
+    return redirect("/login/")
 
 
 @require_POST
