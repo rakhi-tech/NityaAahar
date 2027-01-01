@@ -604,6 +604,136 @@ def subscriptions_page(request):
 
     return render(request, "admin/subscriptions.html", context)
 
+
+@admin_required
+def assign_subscription_page(request):
+    admin_user = request.admin_user
+
+    if admin_user.get("role") != "MESS_OWNER":
+        return redirect("subscriptions")
+
+    mess_id = admin_user.get("mess_id")
+
+    if not mess_id:
+        return redirect("subscriptions")
+
+    context = {
+        "admin_user": admin_user,
+        "customers": [],
+        "plans": [],
+        "assignment_error": "",
+        "today": timezone.localdate().isoformat(),
+    }
+
+    try:
+        mess_object_id = ObjectId(mess_id)
+
+        customers = list(db.users.find({
+            "mess_id": mess_object_id,
+            "role": "CUSTOMER",
+            "status": "ACTIVE",
+        }, {"password": 0}).sort("full_name", 1))
+
+        plans = list(db.plans.find({
+            "mess_id": mess_object_id,
+            "status": "ACTIVE",
+        }).sort("plan_name", 1))
+
+        context["customers"] = [
+            {
+                "id": str(customer["_id"]),
+                "full_name": customer.get("full_name", "Unnamed Customer"),
+                "email": customer.get("email", ""),
+            }
+            for customer in customers
+        ]
+
+        context["plans"] = [
+            {
+                "id": str(plan["_id"]),
+                "plan_name": plan.get("plan_name", "Unnamed Plan"),
+                "price": plan.get("price", 0),
+                "duration_days": plan.get("duration_days", 0),
+            }
+            for plan in plans
+        ]
+
+        if request.method == "POST":
+            customer_id = ObjectId(request.POST.get("customer_id", ""))
+            plan_id = ObjectId(request.POST.get("plan_id", ""))
+            start_date = date.fromisoformat(
+                request.POST.get("start_date", "")
+            )
+
+            if start_date < timezone.localdate():
+                raise ValueError("Start date cannot be in the past.")
+
+            customer = db.users.find_one({
+                "_id": customer_id,
+                "mess_id": mess_object_id,
+                "role": "CUSTOMER",
+                "status": "ACTIVE",
+            })
+
+            plan = db.plans.find_one({
+                "_id": plan_id,
+                "mess_id": mess_object_id,
+                "status": "ACTIVE",
+            })
+
+            if not customer or not plan:
+                raise ValueError("Invalid customer or meal plan.")
+
+            duration = int(plan.get("duration_days", 0))
+
+            if not 1 <= duration <= 3650:
+                raise ValueError("Invalid plan duration.")
+
+            end_date = start_date + timedelta(days=duration - 1)
+            tz = timezone.get_current_timezone()
+
+            start_datetime = timezone.make_aware(
+                datetime.combine(start_date, time.min), tz
+            )
+            end_datetime = timezone.make_aware(
+                datetime.combine(end_date, time.max), tz
+            )
+
+            overlap = db.subscriptions.find_one({
+                "customer_id": customer_id,
+                "mess_id": mess_object_id,
+                "status": "ACTIVE",
+                "start_date": {"$lte": end_datetime},
+                "end_date": {"$gte": start_datetime},
+            })
+
+            if overlap:
+                raise ValueError(
+                    "Customer already has an overlapping active subscription."
+                )
+
+            db.subscriptions.insert_one({
+                "customer_id": customer_id,
+                "mess_id": mess_object_id,
+                "plan_id": plan_id,
+                "start_date": start_datetime,
+                "end_date": end_datetime,
+                "status": "ACTIVE",
+                "created_at": timezone.now(),
+                "created_by": ObjectId(admin_user["user_id"]),
+            })
+
+            return redirect("subscriptions")
+
+    except (InvalidId, ValueError, TypeError) as error:
+        context["assignment_error"] = str(error)
+    except PyMongoError:
+        context["assignment_error"] = (
+            "Database error. Please try again."
+        )
+
+    return render(request, "admin/assign_subscription.html", context)
+
 @admin_required
 def pause_requests_page(request):
     admin_user = request.admin_user
@@ -846,6 +976,7 @@ def review_pause_request(request, request_id):
 
 from datetime import date
 from bson.errors import InvalidId
+from datetime import datetime, time, timedelta
 
 
 @admin_required
@@ -1581,4 +1712,8 @@ def reports_page(request):
         )
 
     return render(request, "admin/reports.html", context)
+
+
+
+
 

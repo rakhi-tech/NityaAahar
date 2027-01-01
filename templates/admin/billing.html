@@ -16,12 +16,12 @@
 
     <nav>
         <a href="/" class="nav-link">Dashboard</a>
-        <a href="/users/" class="nav-link">Customers</a>
-        <a href="/plans/" class="nav-link">Meal Plans</a>
-        <a href="/subscriptions/" class="nav-link">Subscriptions</a>
-        <a href="/pause-requests/" class="nav-link">Pause Requests</a>
-        <a href="/pickup-delivery/" class="nav-link">Pickup & Delivery</a>
-        <a href="/billing/" class="nav-link active">Billing & Payments</a>
+        <a href="/admin/users/" class="nav-link">Customers</a>
+        <a href="/admin/plans/" class="nav-link">Meal Plans</a>
+        <a href="/admin/subscriptions/" class="nav-link">Subscriptions</a>
+        <a href="/admin/pause-requests/" class="nav-link">Pause Requests</a>
+        <a href="/admin/pickup-delivery/" class="nav-link">Pickup & Delivery</a>
+        <a href="/admin/billing/" class="nav-link active">Billing & Payments</a>
     </nav>
 
     <form class="sidebar-footer" method="POST" action="{% url 'admin_logout' %}">
@@ -250,6 +250,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 </script>
+
+
+
+
+
 
 
 

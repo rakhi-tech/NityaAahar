@@ -1,4 +1,6 @@
 ﻿import os
+import certifi
+
 from pymongo import MongoClient
 from pymongo.database import Database
 
@@ -7,10 +9,6 @@ _mongo_client = None
 
 
 def get_mongo_client() -> MongoClient:
-    """
-    Return one reusable MongoDB client.
-    """
-
     global _mongo_client
 
     if _mongo_client is None:
@@ -23,18 +21,16 @@ def get_mongo_client() -> MongoClient:
 
         _mongo_client = MongoClient(
             mongo_uri,
-            serverSelectionTimeoutMS=5000,
-            connectTimeoutMS=5000,
+            tls=True,
+            tlsCAFile=certifi.where(),
+            serverSelectionTimeoutMS=15000,
+            connectTimeoutMS=15000,
         )
 
     return _mongo_client
 
 
 def get_database() -> Database:
-    """
-    Return the configured NityaAahar database.
-    """
-
     database_name = os.getenv("MONGODB_DATABASE")
 
     if not database_name:
@@ -46,10 +42,4 @@ def get_database() -> Database:
 
 
 def ping_mongodb() -> dict:
-    """
-    Verify that MongoDB is responding.
-    """
-
-    client = get_mongo_client()
-
-    return client.admin.command("ping")
+    return get_mongo_client().admin.command("ping")

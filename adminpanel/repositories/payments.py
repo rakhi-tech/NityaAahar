@@ -2,6 +2,7 @@
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from bson import ObjectId
+from bson.errors import InvalidId
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
@@ -226,3 +227,4 @@ def get_bill_payment_history(bill_id, mess_id=None):
 
     except (InvalidId, TypeError, ValueError, PyMongoError):
         return []
+

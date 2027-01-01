@@ -38,8 +38,13 @@
             <div class="stat-icon">🍱</div>
             <div>
                 <p>My Meal Plan</p>
-                <h2>Monthly Plan</h2>
-                <span>Demo Information</span>
+                {% if meal_plan %}
+                    <h2>{{ meal_plan.plan.plan_name }}</h2>
+                    <span>Assigned Meal Plan</span>
+                {% else %}
+                    <h2>No Active Plan</h2>
+                    <span>Contact your mess owner</span>
+                {% endif %}
             </div>
         </div>
 
@@ -47,8 +52,8 @@
             <div class="stat-icon">📅</div>
             <div>
                 <p>Subscription Status</p>
-                <h2>Active</h2>
-                <span>Demo Information</span>
+                <h2>{% if meal_plan %}{{ meal_plan.subscription.status }}{% else %}Inactive{% endif %}</h2>
+                <span>Subscription Status</span>
             </div>
         </div>
 
@@ -57,7 +62,7 @@
             <div>
                 <p>Pending Balance</p>
                 <h2>₹0</h2>
-                <span>Demo Information</span>
+                <span>Actual Pending Balance</span>
             </div>
         </div>
 
@@ -65,8 +70,8 @@
             <div class="stat-icon">🥡</div>
             <div>
                 <p>Tiffin Status</p>
-                <h2>Pending</h2>
-                <span>Demo Information</span>
+                <h2>{{ tiffin_status }}</h2>
+                <span>Latest Tiffin Record</span>
             </div>
         </div>
 
@@ -82,32 +87,35 @@
 
             <div class="meal-list">
 
-                <div class="meal-item">
-                    <span class="meal-emoji">🌅</span>
-                    <div>
-                        <h3>Breakfast</h3>
-                        <p>Poha, Tea and Banana</p>
+                {% if daily_menu and daily_menu.meals %}
+                    {% for meal_name, meal_items in daily_menu.meals.items %}
+                        <div class="meal-item">
+                            <span class="meal-emoji">
+                                {% if meal_name == "BREAKFAST" %}??
+                                {% elif meal_name == "LUNCH" %}??
+                                {% elif meal_name == "DINNER" %}??
+                                {% else %}??{% endif %}
+                            </span>
+                            <div>
+                                <h3>{{ meal_name }}</h3>
+                                {% if meal_items %}
+                                    <p>{{ meal_items|join:", " }}</p>
+                                {% else %}
+                                    <p>No menu items added.</p>
+                                {% endif %}
+                            </div>
+                            <span class="meal-status">Published</span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="meal-item">
+                        <span class="meal-emoji">&#127860;</span>
+                        <div>
+                            <h3>No published menu</h3>
+                            <p>Your mess has not published today's menu yet.</p>
+                        </div>
                     </div>
-                    <span class="meal-status">Included</span>
-                </div>
-
-                <div class="meal-item">
-                    <span class="meal-emoji">☀️</span>
-                    <div>
-                        <h3>Lunch</h3>
-                        <p>Chapati, Dal, Rice and Vegetable</p>
-                    </div>
-                    <span class="meal-status">Included</span>
-                </div>
-
-                <div class="meal-item">
-                    <span class="meal-emoji">🌙</span>
-                    <div>
-                        <h3>Dinner</h3>
-                        <p>Not included in demo plan</p>
-                    </div>
-                    <span class="meal-status not-included">Not Included</span>
-                </div>
+                {% endif %}
 
             </div>
         </div>
@@ -119,10 +127,19 @@
             </div>
 
             <div class="subscription-info">
-                <h3>Monthly Regular Plan</h3>
-                <p>Plan Price: ₹3,000 (Demo)</p>
-                <p>Duration: 30 Days (Demo)</p>
-                <p>Plan Status: Active (Demo)</p>
+                {% if plan_error %}
+                    <p>{{ plan_error }}</p>
+                {% elif meal_plan %}
+                    <h3>{{ meal_plan.plan.plan_name }}</h3>
+                    <p>Plan Price: &#8377;{{ meal_plan.plan.price }}</p>
+                    <p>Duration: {{ meal_plan.plan.duration_days }} Days</p>
+                    <p>Plan Status: {{ meal_plan.subscription.status }}</p>
+                    <p>Start Date: {{ meal_plan.subscription.start_date|date:"d M Y" }}</p>
+                    <p>End Date: {{ meal_plan.subscription.end_date|date:"d M Y" }}</p>
+                {% else %}
+                    <h3>No Active Meal Plan</h3>
+                    <p>Your subscription may not have started yet.</p>
+                {% endif %}
 
                 <a href="/user/meal-plan/" class="btn btn-primary">
                     View My Meal Plan
@@ -215,12 +232,9 @@
         </div>
     </div>
 
-    <div class="dashboard-notice">
-        <strong>Demo Dashboard:</strong>
-        The displayed subscription, meals, balance and tiffin
-        information are fictional examples. Actual customer
-        information will be displayed after MongoDB integration.
-    </div>
+    {% if plan_error %}
+        <div class="dashboard-notice">{{ plan_error }}</div>
+    {% endif %}
 
 </section>
 

@@ -213,6 +213,45 @@ def find_active_customer_subscription(customer_id, mess_id):
         "subscription": subscription,
         "plan": plan
     }
+
+def find_customer_subscription(customer_id, mess_id):
+    """Find the latest active or upcoming subscription for a customer."""
+    from bson import ObjectId
+    from bson.errors import InvalidId
+
+    try:
+        customer_object_id = ObjectId(str(customer_id))
+        mess_object_id = ObjectId(str(mess_id))
+    except (InvalidId, TypeError):
+        return None
+
+    db = get_database()
+    current_time = datetime.now(timezone.utc)
+
+    subscription = db.subscriptions.find_one(
+        {
+            "customer_id": customer_object_id,
+            "mess_id": mess_object_id,
+            "status": "ACTIVE",
+            "end_date": {"$gte": current_time}
+        },
+        sort=[("start_date", 1)]
+    )
+
+    if subscription is None:
+        return None
+
+    plan = db.plans.find_one({
+        "_id": subscription.get("plan_id"),
+        "mess_id": mess_object_id
+    })
+
+    if plan is None:
+        return None
+
+    return {"subscription": subscription, "plan": plan}
+
+
 def create_pause_request(
     customer_id,
     mess_id,

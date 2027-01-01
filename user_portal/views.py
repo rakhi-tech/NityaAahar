@@ -13,6 +13,7 @@ from pymongo.errors import DuplicateKeyError, PyMongoError
 from user_portal.decorators import customer_login_required
 
 from database.user_repository import (
+    find_customer_subscription,
     find_active_mess,
     find_user_by_email,
     find_user_by_id,
@@ -202,14 +203,68 @@ def logout_page(request):
 
 @customer_login_required
 def dashboard_page(request):
-    """Display the dashboard of the logged-in customer."""
+    """Display the logged-in customer's real dashboard data."""
     customer = request.customer
 
-    return render(
-        request,
-        "user/dashboard.html",
-        {"customer": customer}
-    )
+    context = {
+        "customer": customer,
+        "meal_plan": None,
+        "plan_error": "",
+        "pending_balance": 0,
+        "tiffin_status": "No Records",
+        "latest_tiffin": None,
+    }
+
+    try:
+        context["meal_plan"] = find_customer_subscription(
+            customer_id=customer["_id"],
+            mess_id=customer["mess_id"],
+        )
+
+        local_today = datetime.now(
+            ZoneInfo("Asia/Kolkata")
+        ).date().isoformat()
+
+        context["selected_date"] = local_today
+        context["daily_menu"] = find_published_daily_menu(
+            mess_id=customer["mess_id"],
+            service_date=local_today,
+        )
+
+        bills = find_customer_bills(
+            customer_id=customer["_id"],
+            mess_id=customer["mess_id"],
+        )
+
+        context["pending_balance"] = round(
+            sum(
+                float(bill.get("pending_amount", max(
+                    float(bill.get("amount", 0)) -
+                    float(bill.get("paid_amount", 0)), 0
+                )))
+                for bill in bills
+            ),
+            2
+        )
+
+        tiffin_records = find_customer_tiffin_records(
+            customer_id=customer["_id"],
+            mess_id=customer["mess_id"],
+        )
+
+        if tiffin_records:
+            context["latest_tiffin"] = tiffin_records[0]
+            context["tiffin_status"] = (
+                tiffin_records[0].get("tiffin_status", "PENDING")
+            )
+
+    except (PyMongoError, RuntimeError, TypeError, ValueError) as error:
+        print("Dashboard data error:", error)
+        context["plan_error"] = (
+            "Some dashboard information could not be loaded."
+        )
+
+    return render(request, "user/dashboard.html", context)
 
 
 @customer_login_required
@@ -303,26 +358,17 @@ def edit_profile_page(request):
 
 @customer_login_required
 def meal_plan_page(request):
-    """Display the assigned meal plan of the logged-in customer."""
-
+    """Display the customer's active or upcoming assigned meal plan."""
     customer = request.customer
-
-    context = {
-        "meal_plan": None,
-        "plan_error": "",
-    }
+    context = {"meal_plan": None, "plan_error": ""}
 
     try:
-        meal_plan = find_active_customer_subscription(
+        context["meal_plan"] = find_customer_subscription(
             customer_id=customer["_id"],
             mess_id=customer["mess_id"],
         )
-        context["meal_plan"] = meal_plan
-
     except (PyMongoError, RuntimeError):
-        context["plan_error"] = (
-            "Unable to load your meal plan. Please try again later."
-        )
+        context["plan_error"] = "Unable to load your meal plan. Please try again."
 
     return render(request, "user/meal_plan.html", context)
 

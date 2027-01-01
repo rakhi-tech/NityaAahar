@@ -1,4 +1,4 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,15 +21,15 @@
 
         <nav>
             <a href="/" class="nav-link">Dashboard</a>
-            <a href="/users/" class="nav-link">Customers</a>
-            <a href="/plans/" class="nav-link">Meal Plans</a>
-            <a href="/subscriptions/" class="nav-link active">Subscriptions</a>
-            <a href="#" class="nav-link">Pause Requests</a>
-            <a href="#" class="nav-link">Pickup &amp; Delivery</a>
-            <a href="#" class="nav-link">Tiffin Collection</a>
+            <a href="/admin/users/" class="nav-link">Customers</a>
+            <a href="/admin/plans/" class="nav-link">Meal Plans</a>
+            <a href="/admin/subscriptions/" class="nav-link active">Subscriptions</a>
+            <a href="/admin/pause-requests/" class="nav-link">Pause Requests</a>
+            <a href="/admin/pickup-delivery/" class="nav-link">Pickup &amp; Delivery</a>
+            <a href="/admin/tiffin-collection/" class="nav-link">Tiffin Collection</a>
             <a href="#" class="nav-link">Billing &amp; Payments</a>
-            <a href="#" class="nav-link">Credit Management</a>
-            <a href="/reports/" class="nav-link">Reports</a>
+            <a href="/admin/credit-management/" class="nav-link">Credit Management</a>
+            <a href="/admin/reports/" class="nav-link">Reports</a>
             <a href="#" class="nav-link">Settings</a>
         </nav>
 
@@ -101,6 +101,13 @@
                 <p>Latest 100 subscription records</p>
             </div>
 
+            {% if admin_user.role == "MESS_OWNER" %}
+                <p>
+                    <a href="{% url 'assign_subscription' %}" class="primary-btn">
+                        + Assign Subscription
+                    </a>
+                </p>
+            {% endif %}
             <div class="panel">
                 {% if subscriptions %}
                     <div style="overflow-x:auto;">
@@ -123,8 +130,8 @@
                                     <td>{{ item.customer_name }}</td>
                                     <td>{{ item.customer_email }}</td>
                                     <td>{{ item.plan_name }}</td>
-                                    <td>{{ item.start_date|date:"d M Y"|default:"—" }}</td>
-                                    <td>{{ item.end_date|date:"d M Y"|default:"—" }}</td>
+                                    <td>{{ item.start_date|date:"d M Y"|default:"â€”" }}</td>
+                                    <td>{{ item.end_date|date:"d M Y"|default:"â€”" }}</td>
                                     <td>{{ item.status_display }}</td>
                                 </tr>
                                 {% endfor %}
@@ -150,3 +157,9 @@
 <script src="{% static 'js/admin.js' %}"></script>
 </body>
 </html>
+
+
+
+
+
+

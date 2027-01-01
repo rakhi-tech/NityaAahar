@@ -1,4 +1,4 @@
-from django.urls import path
+﻿from django.urls import path
 
 from .views import (
     dashboard,
@@ -12,6 +12,7 @@ from .views import (
     pause_requests_page,
     review_pause_request,
     subscriptions_page,
+    assign_subscription_page,
     pickup_delivery_page,
     tiffin_collection_page,
     update_delivery_status,
@@ -44,6 +45,7 @@ urlpatterns = [
     path("users/", users_page, name="users"),
     path("users/<str:customer_id>/", customer_detail, name="customer_detail"),
     path("plans/", plans_page, name="plans"),
+    path("subscriptions/assign/", assign_subscription_page, name="assign_subscription"),
     path("subscriptions/", subscriptions_page, name="subscriptions"),
     path("pickup-delivery/", pickup_delivery_page, name="pickup_delivery"),
     path("pickup-delivery/<str:record_id>/start/", start_delivery, name="start_delivery"),
@@ -60,4 +62,6 @@ urlpatterns = [
     path("admin-login/", admin_login, name="admin_login"),
     path("admin-logout/", admin_logout, name="admin_logout"),
 ]
+
+
 

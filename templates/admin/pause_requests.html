@@ -1,4 +1,4 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,15 +19,15 @@
         <p class="menu-title">MAIN MENU</p>
         <nav>
             <a href="/" class="nav-link">Dashboard</a>
-            <a href="/users/" class="nav-link">Customers</a>
-            <a href="/plans/" class="nav-link">Meal Plans</a>
-            <a href="/subscriptions/" class="nav-link">Subscriptions</a>
-            <a href="/pause-requests/" class="nav-link active">Pause Requests</a>
-            <a href="#" class="nav-link">Pickup &amp; Delivery</a>
-            <a href="#" class="nav-link">Tiffin Collection</a>
+            <a href="/admin/users/" class="nav-link">Customers</a>
+            <a href="/admin/plans/" class="nav-link">Meal Plans</a>
+            <a href="/admin/subscriptions/" class="nav-link">Subscriptions</a>
+            <a href="/admin/pause-requests/" class="nav-link active">Pause Requests</a>
+            <a href="/admin/pickup-delivery/" class="nav-link">Pickup &amp; Delivery</a>
+            <a href="/admin/tiffin-collection/" class="nav-link">Tiffin Collection</a>
             <a href="#" class="nav-link">Billing &amp; Payments</a>
-            <a href="#" class="nav-link">Credit Management</a>
-            <a href="/reports/" class="nav-link">Reports</a>
+            <a href="/admin/credit-management/" class="nav-link">Credit Management</a>
+            <a href="/admin/reports/" class="nav-link">Reports</a>
             <a href="#" class="nav-link">Settings</a>
         </nav>
 
@@ -125,16 +125,28 @@
                                 <td>{{ item.customer_name }}</td>
                                 <td>{{ item.customer_email }}</td>
                                 <td>{{ item.request_type_display }}</td>
-                                <td>{{ item.start_date|default:"?" }}</td>
-                                <td>{{ item.end_date|default:"?" }}</td>
                                 <td>
-    {% if item.request_type == "RESUME" %}
-        <strong>{{ item.effective_date|default:"Not specified" }}</strong>
-    {% else %}
-        {{ item.effective_date|default:"-" }}
-    {% endif %}
-</td>
-                                <td>{{ item.reason|default:"?" }}</td>
+                                    {% if item.request_type == "PAUSE" %}
+                                        {{ item.start_date|default:"Not specified" }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.request_type == "PAUSE" %}
+                                        {{ item.end_date|default:"Not specified" }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.request_type == "RESUME" %}
+                                        <strong>{{ item.effective_date|default:"Not specified" }}</strong>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.reason|default:"Not provided" }}</td>
                                 <td>
     <span class="pause-status {{ item.status|lower }}">
         {{ item.status_display }}
@@ -191,3 +203,8 @@
 <script src="{% static 'js/admin.js' %}"></script>
 </body>
 </html>
+
+
+
+
+

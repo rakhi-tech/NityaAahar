@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Subscription | NityaAahar</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">NityaAahar<span>ADMIN PANEL</span></div>
+        <p class="menu-title">MAIN MENU</p>
+        <nav>
+            <a href="/admin/" class="nav-link">Dashboard</a>
+            <a href="/admin/users/" class="nav-link">Customers</a>
+            <a href="/admin/plans/" class="nav-link">Meal Plans</a>
+            <a href="/admin/subscriptions/" class="nav-link active">Subscriptions</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <header class="navbar">
+            <div>
+                <h3>Assign Subscription</h3>
+                <p>Assign a meal plan to a customer</p>
+            </div>
+            <a href="{% url 'subscriptions' %}">Back to Subscriptions</a>
+        </header>
+
+        <section class="content">
+            <div class="welcome">
+                <small>SUBSCRIPTION MANAGEMENT</small>
+                <h1>Assign Meal Plan</h1>
+                <p>Select a customer, active meal plan and subscription start date.</p>
+            </div>
+
+            {% if assignment_error %}
+                <p class="error-message">{{ assignment_error }}</p>
+            {% endif %}
+
+            {% if database_error %}
+                <p class="error-message">{{ database_error }}</p>
+            {% endif %}
+
+            <div class="panel">
+                <form method="POST" action="{% url 'assign_subscription' %}">
+                    {% csrf_token %}
+
+                    <label for="customer_id">Select Customer</label>
+                    <select name="customer_id" id="customer_id" required>
+                        <option value="">Choose customer</option>
+                        {% for customer in customers %}
+                            <option value="{{ customer.id }}">
+                                {{ customer.full_name }} — {{ customer.email }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <br><br>
+
+                    <label for="plan_id">Select Meal Plan</label>
+                    <select name="plan_id" id="plan_id" required>
+                        <option value="">Choose meal plan</option>
+                        {% for plan in plans %}
+                            <option value="{{ plan.id }}">
+                                {{ plan.plan_name }} — ?{{ plan.price }} — {{ plan.duration_days }} days
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <br><br>
+
+                    <label for="start_date">Subscription Start Date</label>
+                    <input
+                        type="date"
+                        name="start_date"
+                        id="start_date"
+                        min="{{ today }}"
+                        value="{{ today }}"
+                        required
+                    >
+
+                    <br><br>
+
+                    <button type="submit" class="primary-btn">
+                        Assign Subscription
+                    </button>
+                </form>
+
+                {% if not customers %}
+                    <p>No active customers available.</p>
+                {% endif %}
+
+                {% if not plans %}
+                    <p>No active meal plans available. Create a meal plan first.</p>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
+
+

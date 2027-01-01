@@ -1,4 +1,4 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,12 +22,12 @@
             <a href="{% url 'users' %}" class="nav-link">Customers</a>
             <a href="{% url 'plans' %}" class="nav-link">Meal Plans</a>
             <a href="{% url 'subscriptions' %}" class="nav-link">Subscriptions</a>
-            <a href="{% url 'pause_requests' %}" class="nav-link">Pause Requests</a>
+            <a href="/admin/pause-requests/" class="nav-link">Pause Requests</a>
             <a href="{% url 'meal_planning' %}" class="nav-link">Meal Planning</a>
-            <a href="{% url 'pickup_delivery' %}" class="nav-link">Pickup & Delivery</a>
-            <a href="{% url 'tiffin_collection' %}" class="nav-link">Tiffin Collection</a>
+            <a href="/admin/pickup-delivery/" class="nav-link">Pickup & Delivery</a>
+            <a href="/admin/tiffin-collection/" class="nav-link">Tiffin Collection</a>
             <a href="{% url 'billing' %}" class="nav-link">Billing & Payments</a>
-            <a href="{% url 'credit_management' %}" class="nav-link">Credit Management</a>
+            <a href="/admin/credit-management/" class="nav-link">Credit Management</a>
             <a href="{% url 'staff_management' %}" class="nav-link active">Staff Management</a>
         </nav>
 
@@ -149,3 +149,8 @@
 <script src="{% static 'js/admin.js' %}"></script>
 </body>
 </html>
+
+
+
+
+

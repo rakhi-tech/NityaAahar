@@ -1,4 +1,4 @@
-
+﻿
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -22,19 +22,19 @@
 
         <nav>
             <a href="/" class="nav-link active">Dashboard</a>
-            <a href="/users/" class="nav-link">Customers</a>
-            <a href="/plans/" class="nav-link">Meal Plans</a>
-            <a href="/subscriptions/" class="nav-link">Subscriptions</a>
-            <a href="/pause-requests/" class="nav-link">Pause Requests</a>
-            <a href="/pickup-delivery/" class="nav-link">Pickup &amp; Delivery</a>
-            <a href="#" class="nav-link">Tiffin Collection</a>
+            <a href="/admin/users/" class="nav-link">Customers</a>
+            <a href="/admin/plans/" class="nav-link">Meal Plans</a>
+            <a href="/admin/subscriptions/" class="nav-link">Subscriptions</a>
+            <a href="/admin/pause-requests/" class="nav-link">Pause Requests</a>
+            <a href="/admin/pickup-delivery/" class="nav-link">Pickup &amp; Delivery</a>
+            <a href="/admin/tiffin-collection/" class="nav-link">Tiffin Collection</a>
             {% if admin_user.role == "MESS_OWNER" or admin_user.role == "SUPER_ADMIN" %}
-            <a href="/billing/" class="nav-link">Billing &amp; Payments</a>
+            <a href="/admin/billing/" class="nav-link">Billing &amp; Payments</a>
             {% endif %}
             {% if admin_user.role == "MESS_OWNER" %}
-            <a href="/credit-management/" class="nav-link">Credit Management</a>
+            <a href="/admin/credit-management/" class="nav-link">Credit Management</a>
             {% endif %}
-            <a href="/reports/" class="nav-link">Reports</a>
+            <a href="/admin/reports/" class="nav-link">Reports</a>
             <a href="#" class="nav-link">Settings</a>
         </nav>
 
@@ -49,7 +49,7 @@
         <header class="navbar">
             <div class="navbar-left">
                 <button class="menu-toggle" id="menuToggle"
-                        aria-label="Toggle navigation">â˜°</button>
+                        aria-label="Toggle navigation">Ã¢ËœÂ°</button>
 
                 <div>
                     <h3>Dashboard</h3>
@@ -131,7 +131,7 @@
 
             <div class="operations">
 
-                <a href="/users/" class="operation-card">
+                <a href="/admin/users/" class="operation-card">
                     <h3>Manage Customers</h3>
                     <p>View and manage customer records.</p>
                 </a>
@@ -239,4 +239,9 @@
 <script src="{% static 'js/admin.js' %}"></script>
 </body>
 </html>
+
+
+
+
+
 

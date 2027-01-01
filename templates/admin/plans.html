@@ -1,4 +1,4 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -150,15 +150,15 @@
         <p class="menu-title">MAIN MENU</p>
         <nav>
             <a href="/" class="nav-link">Dashboard</a>
-            <a href="/users/" class="nav-link">Customers</a>
-            <a href="/plans/" class="nav-link active">Meal Plans</a>
-            <a href="#" class="nav-link">Subscriptions</a>
-            <a href="#" class="nav-link">Pause Requests</a>
-            <a href="#" class="nav-link">Pickup &amp; Delivery</a>
-            <a href="#" class="nav-link">Tiffin Collection</a>
+            <a href="/admin/users/" class="nav-link">Customers</a>
+            <a href="/admin/plans/" class="nav-link active">Meal Plans</a>
+            <a href="/admin/subscriptions/" class="nav-link">Subscriptions</a>
+            <a href="/admin/pause-requests/" class="nav-link">Pause Requests</a>
+            <a href="/admin/pickup-delivery/" class="nav-link">Pickup &amp; Delivery</a>
+            <a href="/admin/tiffin-collection/" class="nav-link">Tiffin Collection</a>
             <a href="#" class="nav-link">Billing &amp; Payments</a>
-            <a href="#" class="nav-link">Credit Management</a>
-            <a href="/reports/" class="nav-link">Reports</a>
+            <a href="/admin/credit-management/" class="nav-link">Credit Management</a>
+            <a href="/admin/reports/" class="nav-link">Reports</a>
             <a href="#" class="nav-link">Settings</a>
         </nav>
         <div class="sidebar-footer">
@@ -227,7 +227,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="price">Price (₹) *</label>
+                            <label for="price">Price (â‚¹) *</label>
                             <input type="number" id="price" name="price"
                                    min="0.01" max="10000000" step="0.01"
                                    required placeholder="e.g. 3500"
@@ -286,7 +286,7 @@
                                 <span class="plan-status">{{ plan.status|title }}</span>
                             </div>
                             <p>{{ plan.description|default:"No description available." }}</p>
-                            <div class="plan-price">₹{{ plan.price }}</div>
+                            <div class="plan-price">â‚¹{{ plan.price }}</div>
                             <p><strong>Duration:</strong> {{ plan.duration_days }} days</p>
                             <p><strong>Included meals</strong></p>
                             <div>
@@ -332,3 +332,9 @@
 <script src="{% static 'js/admin.js' %}"></script>
 </body>
 </html>
+
+
+
+
+
+

@@ -1,4 +1,4 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,19 +21,19 @@
 
         <nav>
             <a href="/" class="nav-link">Dashboard</a>
-            <a href="/users/" class="nav-link">Customers</a>
-            <a href="/plans/" class="nav-link">Meal Plans</a>
-            <a href="/subscriptions/" class="nav-link">Subscriptions</a>
-            <a href="/pause-requests/" class="nav-link">Pause Requests</a>
-            <a href="/pickup-delivery/" class="nav-link">Pickup &amp; Delivery</a>
-            <a href="/tiffin-collection/" class="nav-link">Tiffin Collection</a>
+            <a href="/admin/users/" class="nav-link">Customers</a>
+            <a href="/admin/plans/" class="nav-link">Meal Plans</a>
+            <a href="/admin/subscriptions/" class="nav-link">Subscriptions</a>
+            <a href="/admin/pause-requests/" class="nav-link">Pause Requests</a>
+            <a href="/admin/pickup-delivery/" class="nav-link">Pickup &amp; Delivery</a>
+            <a href="/admin/tiffin-collection/" class="nav-link">Tiffin Collection</a>
             {% if admin_user.role == "MESS_OWNER" or admin_user.role == "SUPER_ADMIN" %}
-            <a href="/billing/" class="nav-link">Billing &amp; Payments</a>
+            <a href="/admin/billing/" class="nav-link">Billing &amp; Payments</a>
             {% endif %}
             {% if admin_user.role == "MESS_OWNER" %}
-            <a href="/credit-management/" class="nav-link">Credit Management</a>
+            <a href="/admin/credit-management/" class="nav-link">Credit Management</a>
             {% endif %}
-            <a href="/reports/" class="nav-link active">Reports</a>
+            <a href="/admin/reports/" class="nav-link active">Reports</a>
         </nav>
 
         <div class="sidebar-footer">
@@ -128,15 +128,15 @@
                 </div>
                 <div class="platform-stat-card">
                     <h3>Total Billed Amount</h3>
-                    <h2>₹{{ billing_report.total_amount|default:0|floatformat:2 }}</h2>
+                    <h2>â‚¹{{ billing_report.total_amount|default:0|floatformat:2 }}</h2>
                 </div>
                 <div class="platform-stat-card">
                     <h3>Paid Amount</h3>
-                    <h2>₹{{ billing_report.paid_amount|default:0|floatformat:2 }}</h2>
+                    <h2>â‚¹{{ billing_report.paid_amount|default:0|floatformat:2 }}</h2>
                 </div>
                 <div class="platform-stat-card">
                     <h3>Pending Amount</h3>
-                    <h2>₹{{ billing_report.pending_amount|default:0|floatformat:2 }}</h2>
+                    <h2>â‚¹{{ billing_report.pending_amount|default:0|floatformat:2 }}</h2>
                 </div>
             </div>
 
@@ -155,7 +155,7 @@
                         <tr>
                             <td>{{ payment.payment_method }}</td>
                             <td>{{ payment.total_transactions }}</td>
-                            <td>₹{{ payment.total_amount|floatformat:2 }}</td>
+                            <td>â‚¹{{ payment.total_amount|floatformat:2 }}</td>
                         </tr>
                         {% empty %}
                         <tr>
@@ -207,7 +207,7 @@
                         <tr>
                             <td>{{ item.id }}</td>
                             <td>{{ item.total_transactions }}</td>
-                            <td>₹{{ item.total_amount|floatformat:2 }}</td>
+                            <td>â‚¹{{ item.total_amount|floatformat:2 }}</td>
                         </tr>
                         {% empty %}
                         <tr>
@@ -227,3 +227,8 @@
 <script src="{% static 'js/admin.js' %}"></script>
 </body>
 </html>
+
+
+
+
+
