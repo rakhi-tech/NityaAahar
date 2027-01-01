@@ -478,6 +478,7 @@ def toggle_plan_status(request, plan_id):
 
     return redirect("plans")
 
+@admin_required
 def test_api(request):
     return JsonResponse({"message": "API Working Successfully"})
 
