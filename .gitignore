@@ -1,3 +1,10 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
 ﻿# ==========================================
 # NityaAahar - Git Ignore Configuration
 # ==========================================
@@ -17,6 +24,25 @@ __pycache__/
 .env.*
 !.env.example
 
+# Django
+*.log
+local_settings.py
+db.sqlite3
+media/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
 # Django local files
 *.log
 db.sqlite3
@@ -47,5 +73,8 @@ Desktop.ini
 *.tmp
 *.bak
 *.swp
+
+# Local MongoDB backup - never commit
+mongodb_backup/
 *.swo
 

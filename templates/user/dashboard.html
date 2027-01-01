@@ -1,0 +1,242 @@
+﻿
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Customer Dashboard | NityaAahar{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user.css' %}">
+<link rel="stylesheet" href="{% static 'css/user_pages.css' %}">
+{% endblock %}
+
+{% block navigation %}
+<a href="/" class="nav-link">Home</a>
+<a href="/user/dashboard/" class="nav-link">Dashboard</a>
+<a href="/user/profile/" class="nav-link">My Profile</a>
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-container">
+
+    <div class="dashboard-welcome">
+        <div>
+            <span class="section-label">CUSTOMER PORTAL</span>
+            <h1>Welcome Back!</h1>
+            <p>Manage your meals and tiffin services easily.</p>
+        </div>
+
+        <div class="dashboard-date">
+            <span>YOUR MESS SERVICE</span>
+            <strong>NityaAahar</strong>
+        </div>
+    </div>
+
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <div class="stat-icon">🍱</div>
+            <div>
+                <p>My Meal Plan</p>
+                {% if meal_plan %}
+                    <h2>{{ meal_plan.plan.plan_name }}</h2>
+                    <span>Assigned Meal Plan</span>
+                {% else %}
+                    <h2>No Active Plan</h2>
+                    <span>Contact your mess owner</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div>
+                <p>Subscription Status</p>
+                <h2>{% if meal_plan %}{{ meal_plan.subscription.status }}{% else %}Inactive{% endif %}</h2>
+                <span>Subscription Status</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div>
+                <p>Pending Balance</p>
+                <h2>₹0</h2>
+                <span>Actual Pending Balance</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🥡</div>
+            <div>
+                <p>Tiffin Status</p>
+                <h2>{{ tiffin_status }}</h2>
+                <span>Latest Tiffin Record</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="dashboard-main">
+
+        <div class="dashboard-card">
+            <div class="dashboard-card-heading">
+                <h2>Today's Meals</h2>
+                <a href="/user/daily-meals/">View All</a>
+            </div>
+
+            <div class="meal-list">
+
+                {% if daily_menu and daily_menu.meals %}
+                    {% for meal_name, meal_items in daily_menu.meals.items %}
+                        <div class="meal-item">
+                            <span class="meal-emoji">
+                                {% if meal_name == "BREAKFAST" %}??
+                                {% elif meal_name == "LUNCH" %}??
+                                {% elif meal_name == "DINNER" %}??
+                                {% else %}??{% endif %}
+                            </span>
+                            <div>
+                                <h3>{{ meal_name }}</h3>
+                                {% if meal_items %}
+                                    <p>{{ meal_items|join:", " }}</p>
+                                {% else %}
+                                    <p>No menu items added.</p>
+                                {% endif %}
+                            </div>
+                            <span class="meal-status">Published</span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="meal-item">
+                        <span class="meal-emoji">&#127860;</span>
+                        <div>
+                            <h3>No published menu</h3>
+                            <p>Your mess has not published today's menu yet.</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="dashboard-card-heading">
+                <h2>My Subscription</h2>
+                <a href="/user/meal-plan/">View Plan</a>
+            </div>
+
+            <div class="subscription-info">
+                {% if plan_error %}
+                    <p>{{ plan_error }}</p>
+                {% elif meal_plan %}
+                    <h3>{{ meal_plan.plan.plan_name }}</h3>
+                    <p>Plan Price: &#8377;{{ meal_plan.plan.price }}</p>
+                    <p>Duration: {{ meal_plan.plan.duration_days }} Days</p>
+                    <p>Plan Status: {{ meal_plan.subscription.status }}</p>
+                    <p>Start Date: {{ meal_plan.subscription.start_date|date:"d M Y" }}</p>
+                    <p>End Date: {{ meal_plan.subscription.end_date|date:"d M Y" }}</p>
+                {% else %}
+                    <h3>No Active Meal Plan</h3>
+                    <p>Your subscription may not have started yet.</p>
+                {% endif %}
+
+                <a href="/user/meal-plan/" class="btn btn-primary">
+                    View My Meal Plan
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="dashboard-card dashboard-quick-actions">
+
+        <div class="dashboard-card-heading">
+            <h2>Quick Actions</h2>
+        </div>
+
+        <div class="dashboard-actions">
+
+            <a href="/user/meal-plan/" class="dashboard-action">
+                <span>🍽️</span>
+                <div>
+                    <h3>My Meal Plan</h3>
+                    <p>View your assigned meal plan.</p>
+                </div>
+            </a>
+
+            <a href="/user/daily-meals/" class="dashboard-action">
+                <span>🥗</span>
+                <div>
+                    <h3>Daily Meals</h3>
+                    <p>Check breakfast, lunch and dinner.</p>
+                </div>
+            </a>
+
+            <a href="/user/pause-resume/" class="dashboard-action">
+                <span>⏸️</span>
+                <div>
+                    <h3>Pause / Resume</h3>
+                    <p>Manage your meal subscription.</p>
+                </div>
+            </a>
+
+            <a href="/user/pickup-delivery/" class="dashboard-action">
+                <span>🚚</span>
+                <div>
+                    <h3>Pickup / Delivery</h3>
+                    <p>Manage your meal delivery preference.</p>
+                </div>
+            </a>
+
+            <a href="/user/tiffin-status/" class="dashboard-action">
+                <span>🥡</span>
+                <div>
+                    <h3>Tiffin Status</h3>
+                    <p>Check your tiffin collection status.</p>
+                </div>
+            </a>
+
+            <a href="/user/bills-payments/" class="dashboard-action">
+    <span>💳</span>
+    <div>
+        <h3>Bills & Payments</h3>
+        <p>View your bills and payment history.</p>
+    </div>
+</a>
+
+            <a href="/user/credits/" class="dashboard-action">
+                <span>🎁</span>
+                <div>
+                    <h3>Credits</h3>
+                    <p>Check your available credits.</p>
+                </div>
+            </a>
+
+            <a href="/user/notifications/" class="dashboard-action">
+                <span>🔔</span>
+                <div>
+                    <h3>Notifications</h3>
+                    <p>View important service updates.</p>
+                </div>
+            </a>
+
+            <a href="/user/profile/" class="dashboard-action">
+                <span>👤</span>
+                <div>
+                    <h3>My Profile</h3>
+                    <p>View your personal information.</p>
+                </div>
+            </a>
+
+        </div>
+    </div>
+
+    {% if plan_error %}
+        <div class="dashboard-notice">{{ plan_error }}</div>
+    {% endif %}
+
+</section>
+
+{% endblock %}
+

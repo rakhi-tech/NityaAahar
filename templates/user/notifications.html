@@ -1,0 +1,86 @@
+﻿
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}Notifications | NityaAahar{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user.css' %}">
+<link rel="stylesheet" href="{% static 'css/user_pages.css' %}">
+{% endblock %}
+
+{% block navigation %}
+<a href="/" class="nav-link">Home</a>
+<a href="/user/dashboard/" class="nav-link">Dashboard</a>
+<a href="/user/profile/" class="nav-link">My Profile</a>
+{% endblock %}
+
+{% block content %}
+<section class="notification-section">
+
+    <div class="notification-heading">
+        <span class="section-label">CUSTOMER PORTAL</span>
+        <h1>My Notifications</h1>
+        <p>Stay updated about your mess and tiffin services.</p>
+    </div>
+
+    <div class="notification-notice">
+        <strong>Unread Notifications:</strong>
+        {{ unread_count }}
+    </div>
+
+    {% if notifications_error %}
+        <div class="notification-notice">
+            {{ notifications_error }}
+        </div>
+    {% else %}
+
+        <div class="notification-list">
+
+            {% for notification in notifications %}
+                <div class="notification-card">
+
+                    <div class="notification-icon">
+                        &#128276;
+                    </div>
+
+                    <div class="notification-content">
+                        <h3>{{ notification.title }}</h3>
+                        <p>{{ notification.message }}</p>
+
+                        <span>
+                            {{ notification.notification_type }}
+                            |
+                            {{ notification.created_at|date:"d M Y, h:i A" }}
+                        </span>
+                    </div>
+
+                    {% if not notification.is_read %}
+                        <span class="notification-dot"></span>
+                    {% endif %}
+
+                </div>
+
+            {% empty %}
+                <div class="notification-card">
+                    <div class="notification-content">
+                        <h3>No Notifications Yet</h3>
+                        <p>
+                            You don't have any notifications right now.
+                            New updates from your mess will appear here.
+                        </p>
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+    <a href="/user/dashboard/" class="btn btn-outline">
+        Back to Dashboard
+    </a>
+
+</section>
+{% endblock %}
+

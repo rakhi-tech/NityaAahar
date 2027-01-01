@@ -1,0 +1,1935 @@
+﻿/* ==========================================
+   PAUSE / RESUME MEALS PAGE
+========================================== */
+
+.pause-section {
+    width: 100%;
+    max-width: 1000px;
+    margin: 35px auto;
+    padding: 0 20px 40px;
+    box-sizing: border-box;
+}
+
+.pause-heading {
+    margin-bottom: 28px;
+}
+
+.pause-heading .section-label {
+    display: inline-block;
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.pause-heading h1 {
+    color: var(--color-primary);
+    font-size: 32px;
+    margin: 8px 0 12px;
+}
+
+.pause-heading p {
+    color: #626b62;
+    font-size: 16px;
+    margin: 0;
+}
+
+/* Cards */
+
+.pause-card {
+    background: var(--color-white);
+    padding: 28px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+}
+
+.pause-card h2 {
+    color: var(--color-primary);
+    font-size: 22px;
+    margin: 0 0 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Form fields */
+
+.pause-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+    max-width: 600px;
+}
+
+.pause-form-group label {
+    color: var(--color-text);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.pause-form-group input,
+.pause-form-group textarea {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    border: 1px solid #cfd7cc;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pause-form-group input {
+    min-height: 45px;
+}
+
+.pause-form-group textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.pause-form-group input:focus,
+.pause-form-group textarea:focus {
+    border-color: var(--color-secondary);
+    box-shadow: 0 0 0 3px rgba(88, 129, 87, 0.12);
+}
+
+/* Buttons */
+
+.pause-card .btn {
+    display: inline-block;
+    padding: 13px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.pause-card .btn-primary {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+.pause-card .btn-primary:hover {
+    background: var(--color-secondary);
+    transform: translateY(-1px);
+}
+
+/* Messages */
+
+.pause-success,
+.pause-error {
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.pause-success {
+    color: #21613b;
+    background: #e8f5ec;
+    border: 1px solid #b9dfc5;
+}
+
+.pause-error {
+    color: #a52d2d;
+    background: #fff0ef;
+    border: 1px solid #f0c1bd;
+}
+
+/* Request history */
+
+.pause-history-item {
+    padding: 18px;
+    margin-bottom: 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background: #fbfcf9;
+}
+
+.pause-history-item h3 {
+    color: var(--color-primary);
+    font-size: 18px;
+    margin: 0 0 12px;
+}
+
+.pause-history-item p {
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 8px 0;
+}
+
+.pause-history-item hr {
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    margin-top: 16px;
+}
+
+/* Important information */
+
+.pause-rules {
+    padding: 22px 25px;
+    margin-bottom: 24px;
+    border-left: 4px solid var(--color-secondary);
+    border-radius: 8px;
+    background: #edf3e9;
+}
+
+.pause-rules h3 {
+    color: var(--color-primary);
+    font-size: 19px;
+    margin: 0 0 14px;
+}
+
+.pause-rules ul {
+    padding-left: 22px;
+    margin: 0;
+}
+
+.pause-rules li {
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 5px;
+}
+
+/* Back button */
+
+.pause-section > .btn-outline {
+    display: inline-block;
+    padding: 12px 22px;
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    background: transparent;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.pause-section > .btn-outline:hover {
+    color: #fff;
+    background: var(--color-primary);
+}
+
+/* Responsive design */
+
+@media (max-width: 600px) {
+    .pause-section {
+        margin-top: 22px;
+        padding: 0 14px 30px;
+    }
+
+    .pause-heading h1 {
+        font-size: 25px;
+    }
+
+    .pause-card {
+        padding: 19px;
+    }
+
+    .pause-card h2 {
+        font-size: 19px;
+    }
+
+    .pause-form-group {
+        max-width: 100%;
+    }
+
+    .pause-card .btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* ==========================================
+   TIFFIN STATUS PAGE
+========================================== */
+
+.tiffin-section {
+    width: 100%;
+    max-width: 1000px;
+    margin: 35px auto;
+    padding: 0 20px 40px;
+    box-sizing: border-box;
+}
+
+/* Page heading */
+
+.tiffin-heading {
+    margin-bottom: 28px;
+}
+
+.tiffin-heading .section-label {
+    display: inline-block;
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.tiffin-heading h1 {
+    color: var(--color-primary);
+    font-size: 32px;
+    margin: 8px 0 12px;
+}
+
+.tiffin-heading p {
+    color: #626b62;
+    font-size: 16px;
+    margin: 0;
+}
+
+/* Main card */
+
+.tiffin-card {
+    background: var(--color-white);
+    padding: 28px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+}
+
+.tiffin-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 18px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.tiffin-card-heading h2 {
+    color: var(--color-primary);
+    font-size: 22px;
+    margin: 0;
+}
+
+.tiffin-card-heading > span {
+    padding: 7px 13px;
+    color: var(--color-primary);
+    background: #edf3e9;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Individual tiffin records */
+
+.tiffin-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 5px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.tiffin-row:last-child {
+    border-bottom: none;
+}
+
+.tiffin-label {
+    display: inline-block;
+    color: var(--color-primary);
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.tiffin-row p {
+    color: #626b62;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 5px 0;
+}
+
+/* Tiffin status badges */
+
+.tiffin-status {
+    display: inline-block;
+    min-width: 105px;
+    padding: 9px 14px;
+    text-align: center;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: #fff3d9;
+    color: #946200;
+}
+
+.tiffin-status.pending {
+    background: #fff3d9;
+    color: #946200;
+}
+
+.tiffin-status.collected {
+    background: #e5f5e9;
+    color: #24723d;
+}
+
+.tiffin-status.not_required {
+    background: #edf0f2;
+    color: #59636b;
+}
+
+/* Empty state */
+
+.tiffin-empty-state {
+    padding: 35px 20px;
+    text-align: center;
+}
+
+.tiffin-empty-state h3 {
+    color: var(--color-primary);
+    font-size: 20px;
+    margin: 0 0 12px;
+}
+
+.tiffin-empty-state p {
+    max-width: 550px;
+    margin: 0 auto;
+    color: #687168;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* Error notice */
+
+.tiffin-notice {
+    padding: 17px 20px;
+    margin-bottom: 22px;
+    color: #963b32;
+    background: #fff0ef;
+    border: 1px solid #f0c1bd;
+    border-radius: 9px;
+    line-height: 1.6;
+}
+
+/* Information panel */
+
+.tiffin-information {
+    padding: 25px 28px;
+    margin-bottom: 25px;
+    background: #edf3e9;
+    border: 1px solid #dce6d7;
+    border-left: 4px solid var(--color-secondary);
+    border-radius: 10px;
+}
+
+.tiffin-information h3 {
+    color: var(--color-primary);
+    font-size: 18px;
+    margin: 0 0 13px;
+}
+
+.tiffin-information ul {
+    padding-left: 22px;
+    margin: 0 0 22px;
+}
+
+.tiffin-information ul:last-child {
+    margin-bottom: 0;
+}
+
+.tiffin-information li {
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 5px;
+}
+
+.tiffin-information strong {
+    color: var(--color-primary);
+}
+
+/* Back button */
+
+.tiffin-section > .btn-outline {
+    display: inline-block;
+    padding: 12px 22px;
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    background: transparent;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.tiffin-section > .btn-outline:hover {
+    color: #fff;
+    background: var(--color-primary);
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+    .tiffin-section {
+        margin-top: 22px;
+        padding: 0 14px 30px;
+    }
+
+    .tiffin-heading h1 {
+        font-size: 26px;
+    }
+
+    .tiffin-card {
+        padding: 18px;
+    }
+
+    .tiffin-card-heading h2 {
+        font-size: 19px;
+    }
+
+    .tiffin-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .tiffin-information {
+        padding: 20px;
+    }
+}
+
+/* ==========================================
+   MY MEAL PLAN PAGE
+========================================== */
+
+.meal-plan-section {
+    max-width: 1000px;
+    width: calc(100% - 40px);
+    margin: 40px auto;
+    padding-bottom: 40px;
+    box-sizing: border-box;
+}
+
+.meal-plan-heading {
+    margin-bottom: 28px;
+}
+
+.meal-plan-heading .section-label {
+    display: inline-block;
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.meal-plan-heading h1 {
+    color: var(--color-primary);
+    font-size: 32px;
+    margin: 8px 0 12px;
+}
+
+.meal-plan-heading p {
+    color: #626b62;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Meal plan card */
+
+.meal-plan-card {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 30px;
+    margin: 25px 0;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+}
+
+.meal-plan-card > h2 {
+    color: var(--color-primary);
+    font-size: 23px;
+    margin: 0 0 15px;
+}
+
+.meal-plan-card > p {
+    color: #626b62;
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 8px 0;
+}
+
+/* Active plan heading */
+
+.meal-plan-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.meal-plan-label {
+    color: var(--color-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.meal-plan-top h2 {
+    color: var(--color-primary);
+    font-size: 25px;
+    margin: 12px 0;
+}
+
+.meal-plan-top p {
+    color: #626b62;
+    line-height: 1.6;
+}
+
+.meal-plan-status {
+    padding: 8px 16px;
+    color: #21613b;
+    background: #e8f5ec;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Price */
+
+.meal-plan-price {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 22px 0;
+}
+
+.meal-plan-price h3 {
+    color: var(--color-primary);
+    font-size: 30px;
+    margin: 0;
+}
+
+.meal-plan-price span {
+    color: #737d73;
+    font-size: 14px;
+}
+
+/* Plan details */
+
+.meal-plan-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    padding: 20px 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.meal-plan-details > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 17px;
+    background: #f7f8f3;
+    border-radius: 9px;
+}
+
+.meal-plan-details span {
+    color: #737d73;
+    font-size: 13px;
+}
+
+.meal-plan-details strong {
+    color: var(--color-primary);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Included meals */
+
+.meal-plan-details:last-child {
+    grid-template-columns: 1fr;
+}
+
+.meal-plan-details:last-child strong {
+    display: inline-block;
+    width: fit-content;
+    padding: 7px 13px;
+    margin: 3px;
+    background: #ffffff;
+    border: 1px solid #dce6d7;
+    border-radius: 20px;
+}
+
+/* Error message */
+
+.meal-plan-section .edit-form-error {
+    padding: 15px 18px;
+    color: #963b32;
+    background: #fff0ef;
+    border: 1px solid #f0c1bd;
+    border-radius: 8px;
+}
+
+/* Back button */
+
+.meal-plan-section > .btn-outline {
+    display: inline-block;
+    padding: 12px 22px;
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.meal-plan-section > .btn-outline:hover {
+    color: #ffffff;
+    background: var(--color-primary);
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+    .meal-plan-section {
+        width: calc(100% - 28px);
+        margin: 25px auto;
+    }
+
+    .meal-plan-heading h1 {
+        font-size: 26px;
+    }
+
+    .meal-plan-card {
+        padding: 20px;
+    }
+
+    .meal-plan-top {
+        flex-direction: column;
+    }
+
+    .meal-plan-details {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================
+   DAILY MEALS PAGE
+========================================== */
+
+.daily-meals-section {
+    width: calc(100% - 40px);
+    max-width: 1100px;
+    margin: 40px auto;
+    padding-bottom: 40px;
+    box-sizing: border-box;
+}
+
+/* Page heading */
+
+.daily-meals-heading {
+    margin-bottom: 28px;
+}
+
+.daily-meals-heading .section-label {
+    display: inline-block;
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.daily-meals-heading h1 {
+    color: var(--color-primary);
+    font-size: 32px;
+    margin: 8px 0 12px;
+}
+
+.daily-meals-heading p {
+    color: #626b62;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 8px 0;
+}
+
+/* Service date */
+
+.daily-meals-heading p strong {
+    color: var(--color-primary);
+}
+
+.daily-meals-heading p:last-child {
+    display: inline-block;
+    padding: 11px 16px;
+    margin-top: 12px;
+    background: #edf3e9;
+    border: 1px solid #dce6d7;
+    border-radius: 8px;
+}
+
+/* Meal grid */
+
+.daily-meals-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 25px;
+}
+
+/* Individual meal cards */
+
+.daily-meal-card {
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 13px;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.daily-meal-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 20px rgba(38, 51, 40, 0.10);
+}
+
+.daily-meal-time {
+    display: inline-block;
+    padding: 7px 13px;
+    color: var(--color-primary);
+    background: #edf3e9;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.daily-meal-card h2 {
+    color: var(--color-primary);
+    font-size: 21px;
+    margin: 18px 0;
+}
+
+.daily-meal-card ul {
+    padding-left: 20px;
+    margin: 0;
+}
+
+.daily-meal-card li {
+    color: #465247;
+    font-size: 14px;
+    line-height: 1.8;
+    padding-left: 4px;
+}
+
+.daily-meal-card > p {
+    color: #737d73;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Empty menu and error message */
+
+.daily-meals-notice {
+    display: block;
+    padding: 28px;
+    margin-bottom: 25px;
+    color: #536453;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--color-secondary);
+    border-radius: 11px;
+    box-shadow: var(--shadow-card);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* Back button */
+
+.daily-meals-section > .btn-outline {
+    display: inline-block;
+    padding: 12px 22px;
+    color: var(--color-primary);
+    background: transparent;
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.daily-meals-section > .btn-outline:hover {
+    color: #ffffff;
+    background: var(--color-primary);
+}
+
+/* Tablet */
+
+@media (max-width: 850px) {
+    .daily-meals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .daily-meals-section {
+        width: calc(100% - 28px);
+        margin: 25px auto;
+    }
+
+    .daily-meals-heading h1 {
+        font-size: 26px;
+    }
+
+    .daily-meals-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .daily-meal-card {
+        padding: 20px;
+    }
+
+    .daily-meals-notice {
+        padding: 20px;
+    }
+}
+
+/* ==========================================
+   PICKUP / DELIVERY PAGE
+========================================== */
+
+.pickup-section {
+    width: calc(100% - 40px);
+    max-width: 1050px;
+    margin: 40px auto;
+    padding-bottom: 40px;
+    box-sizing: border-box;
+}
+
+/* Heading */
+
+.pickup-heading {
+    margin-bottom: 28px;
+}
+
+.pickup-heading .section-label {
+    display: inline-block;
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.pickup-heading h1 {
+    color: var(--color-primary);
+    font-size: 32px;
+    margin: 8px 0 12px;
+}
+
+.pickup-heading p {
+    color: #626b62;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Form card */
+
+.pickup-card {
+    padding: 30px;
+    margin-bottom: 25px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+}
+
+.pickup-card h2 {
+    color: var(--color-primary);
+    font-size: 22px;
+    margin: 0 0 24px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Form groups */
+
+.pickup-form-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 22px;
+    max-width: 650px;
+}
+
+.pickup-form-group > label {
+    color: var(--color-text);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.pickup-form-group select,
+.pickup-form-group input[type="date"],
+.pickup-form-group textarea {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    color: var(--color-text);
+    background: #ffffff;
+    border: 1px solid #cfd7cc;
+    border-radius: 7px;
+    font-family: var(--font-main);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pickup-form-group select,
+.pickup-form-group input[type="date"] {
+    min-height: 45px;
+}
+
+.pickup-form-group textarea {
+    min-height: 115px;
+    resize: vertical;
+}
+
+.pickup-form-group select:focus,
+.pickup-form-group input:focus,
+.pickup-form-group textarea:focus {
+    border-color: var(--color-secondary);
+    box-shadow: 0 0 0 3px rgba(88, 129, 87, 0.12);
+}
+
+.pickup-form-group small {
+    color: #737d73;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Pickup and delivery radio options */
+
+.pickup-form-group > label.pickup-radio {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    background: #f7f8f3;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.pickup-radio input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--color-primary);
+}
+
+.pickup-radio span {
+    color: var(--color-text);
+    font-size: 14px;
+}
+
+/* Submit button */
+
+.pickup-card .btn-primary {
+    display: inline-block;
+    padding: 14px 25px;
+    color: #ffffff;
+    background: var(--color-primary);
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.pickup-card .btn-primary:hover {
+    background: var(--color-secondary);
+    transform: translateY(-1px);
+}
+
+/* Success and error messages */
+
+.pickup-success,
+.pickup-error {
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.pickup-success {
+    color: #21613b;
+    background: #e8f5ec;
+    border: 1px solid #b9dfc5;
+}
+
+.pickup-error {
+    color: #a52d2d;
+    background: #fff0ef;
+    border: 1px solid #f0c1bd;
+}
+
+/* Important information */
+
+.pickup-rules {
+    padding: 25px 28px;
+    margin-bottom: 25px;
+    background: #edf3e9;
+    border: 1px solid #dce6d7;
+    border-left: 4px solid var(--color-secondary);
+    border-radius: 10px;
+}
+
+.pickup-rules h3 {
+    color: var(--color-primary);
+    font-size: 19px;
+    margin: 0 0 14px;
+}
+
+.pickup-rules ul {
+    padding-left: 22px;
+    margin: 0;
+}
+
+.pickup-rules li {
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 6px;
+}
+
+/* Saved preferences table */
+
+.pickup-card .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.pickup-card .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.pickup-card .data-table th {
+    padding: 14px 15px;
+    color: #ffffff;
+    background: var(--color-primary);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pickup-card .data-table td {
+    padding: 14px 15px;
+    color: var(--color-text);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.pickup-card .data-table tbody tr:nth-child(even) {
+    background: #f7f8f3;
+}
+
+.pickup-card .data-table tbody tr:hover {
+    background: #edf3e9;
+}
+
+.pickup-card > p {
+    color: #687168;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Back button */
+
+.pickup-section > .btn-outline {
+    display: inline-block;
+    padding: 12px 22px;
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    background: transparent;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.pickup-section > .btn-outline:hover {
+    color: #ffffff;
+    background: var(--color-primary);
+}
+
+/* Responsive design */
+
+@media (max-width: 650px) {
+    .pickup-section {
+        width: calc(100% - 28px);
+        margin: 25px auto;
+    }
+
+    .pickup-heading h1 {
+        font-size: 26px;
+    }
+
+    .pickup-card {
+        padding: 20px;
+    }
+
+    .pickup-card h2 {
+        font-size: 19px;
+    }
+
+    .pickup-form-group {
+        max-width: 100%;
+    }
+
+    .pickup-card .btn-primary {
+        width: 100%;
+    }
+
+    .pickup-rules {
+        padding: 20px;
+    }
+}
+
+/* ==========================================
+   BILLS & PAYMENTS PAGE
+========================================== */
+
+.billing-section {
+    width: calc(100% - 40px);
+    max-width: 1100px;
+    margin: 40px auto;
+    padding-bottom: 40px;
+    box-sizing: border-box;
+}
+
+/* Page heading */
+
+.billing-heading {
+    margin-bottom: 30px;
+}
+
+.billing-heading .section-label {
+    display: inline-block;
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.billing-heading h1 {
+    color: var(--color-primary);
+    font-size: 32px;
+    margin: 8px 0 12px;
+}
+
+.billing-heading p {
+    color: #626b62;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Summary cards */
+
+.billing-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.billing-summary-card {
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 13px;
+    box-shadow: var(--shadow-card);
+    border-top: 4px solid var(--color-secondary);
+}
+
+.billing-summary-card span {
+    display: block;
+    color: #626b62;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 13px;
+}
+
+.billing-summary-card h2 {
+    color: var(--color-primary);
+    font-size: 27px;
+    margin: 0 0 12px;
+}
+
+.billing-summary-card small {
+    color: #818a81;
+    font-size: 12px;
+}
+
+/* Bill and payment cards */
+
+.billing-card {
+    padding: 28px;
+    margin-bottom: 25px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 13px;
+    box-shadow: var(--shadow-card);
+}
+
+.billing-card > h2 {
+    color: var(--color-primary);
+    font-size: 22px;
+    margin: 0 0 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Individual bill details */
+
+.billing-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #edf0eb;
+}
+
+.billing-detail-row:nth-child(even) {
+    background: #f8f9f6;
+}
+
+.billing-detail-row span {
+    color: #697269;
+    font-size: 14px;
+}
+
+.billing-detail-row strong {
+    color: var(--color-primary);
+    font-size: 14px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.billing-detail-row.billing-total {
+    background: #edf3e9;
+    border-radius: 7px;
+}
+
+.billing-detail-row.billing-total span,
+.billing-detail-row.billing-total strong {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.billing-card > hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 25px 0;
+}
+
+/* Empty states */
+
+.billing-card > p {
+    color: #596559;
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 12px 0 8px;
+}
+
+.billing-card > small {
+    color: #818a81;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Payment table */
+
+.billing-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.billing-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.billing-table thead th {
+    padding: 15px;
+    color: #ffffff;
+    background: var(--color-primary);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.billing-table tbody td {
+    padding: 15px;
+    color: var(--color-text);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.billing-table tbody tr:nth-child(even) {
+    background: #f7f8f3;
+}
+
+.billing-table tbody tr:hover {
+    background: #edf3e9;
+}
+
+/* Error notice */
+
+.billing-notice {
+    padding: 16px 20px;
+    margin-bottom: 22px;
+    color: #963b32;
+    background: #fff0ef;
+    border: 1px solid #f0c1bd;
+    border-radius: 9px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Back button */
+
+.billing-section > .btn-outline {
+    display: inline-block;
+    padding: 12px 22px;
+    color: var(--color-primary);
+    background: transparent;
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.billing-section > .btn-outline:hover {
+    color: #ffffff;
+    background: var(--color-primary);
+}
+
+/* Responsive */
+
+@media (max-width: 750px) {
+    .billing-section {
+        width: calc(100% - 28px);
+        margin: 25px auto;
+    }
+
+    .billing-heading h1 {
+        font-size: 26px;
+    }
+
+    .billing-summary {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .billing-summary-card {
+        padding: 20px;
+    }
+
+    .billing-card {
+        padding: 19px;
+    }
+
+    .billing-card > h2 {
+        font-size: 19px;
+    }
+
+    .billing-detail-row {
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+/* ==========================================
+   MY CREDITS PAGE
+========================================== */
+
+.credits-section {
+    width: calc(100% - 40px);
+    max-width: 1100px;
+    margin: 40px auto;
+    padding-bottom: 40px;
+    box-sizing: border-box;
+}
+
+/* Heading */
+
+.credits-heading {
+    margin-bottom: 28px;
+}
+
+.credits-heading .section-label {
+    display: inline-block;
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.credits-heading h1 {
+    color: var(--color-primary);
+    font-size: 32px;
+    margin: 8px 0 12px;
+}
+
+.credits-heading p {
+    color: #626b62;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Credit balance card */
+
+.credits-balance-card {
+    padding: 30px;
+    margin-bottom: 28px;
+    background: linear-gradient(135deg, #355b3d, #588157);
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+}
+
+.credits-balance-card > span {
+    display: block;
+    color: #e7f0df;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 15px;
+}
+
+/* Override inline white text */
+
+.credits-balance-card h2 {
+    display: block !important;
+    visibility: visible !important;
+    color: #ffffff !important;
+    font-size: 38px !important;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.credits-balance-card p {
+    color: #e7f0df;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Transaction history card */
+
+.credits-card {
+    padding: 28px;
+    margin-bottom: 25px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 13px;
+    box-shadow: var(--shadow-card);
+}
+
+.credits-card > h2 {
+    color: var(--color-primary);
+    font-size: 22px;
+    margin: 0 0 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Transaction table */
+
+.credits-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.credits-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.credits-table thead th {
+    padding: 15px;
+    color: #ffffff;
+    background: var(--color-primary);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.credits-table tbody td {
+    padding: 15px;
+    color: var(--color-text);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.credits-table tbody tr:nth-child(even) {
+    background: #f7f8f3;
+}
+
+.credits-table tbody tr:hover {
+    background: #edf3e9;
+}
+
+/* Added credits */
+
+.credits-table .credit-added {
+    color: #21834a;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Empty transaction message */
+
+.credits-table tbody td[colspan="4"] {
+    padding: 30px 15px;
+    color: #737d73;
+    text-align: center;
+    font-size: 15px;
+}
+
+/* About credits */
+
+.credits-information {
+    padding: 25px 28px;
+    margin-bottom: 25px;
+    background: #edf3e9;
+    border: 1px solid #dce6d7;
+    border-left: 4px solid var(--color-secondary);
+    border-radius: 10px;
+}
+
+.credits-information h3 {
+    color: var(--color-primary);
+    font-size: 19px;
+    margin: 0 0 14px;
+}
+
+.credits-information ul {
+    padding-left: 22px;
+    margin: 0;
+}
+
+.credits-information li {
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 5px;
+}
+
+/* Error message */
+
+.credits-notice {
+    padding: 16px 20px;
+    margin-bottom: 22px;
+    color: #963b32;
+    background: #fff0ef;
+    border: 1px solid #f0c1bd;
+    border-radius: 9px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Back button */
+
+.credits-section > .btn-outline {
+    display: inline-block;
+    padding: 12px 22px;
+    color: var(--color-primary);
+    background: transparent;
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.credits-section > .btn-outline:hover {
+    color: #ffffff;
+    background: var(--color-primary);
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+    .credits-section {
+        width: calc(100% - 28px);
+        margin: 25px auto;
+    }
+
+    .credits-heading h1 {
+        font-size: 26px;
+    }
+
+    .credits-balance-card {
+        padding: 23px;
+    }
+
+    .credits-balance-card h2 {
+        font-size: 31px !important;
+    }
+
+    .credits-card {
+        padding: 19px;
+    }
+
+    .credits-card > h2 {
+        font-size: 19px;
+    }
+
+    .credits-information {
+        padding: 20px;
+    }
+}
+
+/* ==========================================
+   MY NOTIFICATIONS PAGE
+========================================== */
+
+.notification-section {
+    width: calc(100% - 40px);
+    max-width: 1000px;
+    margin: 40px auto;
+    padding-bottom: 40px;
+    box-sizing: border-box;
+}
+
+/* Page heading */
+
+.notification-heading {
+    margin-bottom: 28px;
+}
+
+.notification-heading .section-label {
+    display: inline-block;
+    color: var(--color-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.notification-heading h1 {
+    color: var(--color-primary);
+    font-size: 32px;
+    margin: 8px 0 12px;
+}
+
+.notification-heading p {
+    color: #626b62;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* Unread count and error notice */
+
+.notification-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 15px 19px;
+    margin-bottom: 20px;
+    color: var(--color-primary);
+    background: #edf3e9;
+    border: 1px solid #dce6d7;
+    border-left: 4px solid var(--color-secondary);
+    border-radius: 9px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.notification-notice strong {
+    font-weight: 700;
+}
+
+/* Notification list */
+
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+/* Individual notification */
+
+.notification-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 17px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.notification-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 17px rgba(38, 51, 40, 0.09);
+}
+
+/* Notification icon */
+
+.notification-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 45px;
+    height: 45px;
+    color: var(--color-primary);
+    background: #edf3e9;
+    border-radius: 50%;
+    font-size: 20px;
+}
+
+/* Notification content */
+
+.notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-content h3 {
+    color: var(--color-primary);
+    font-size: 17px;
+    margin: 2px 0 9px;
+}
+
+.notification-content p {
+    color: #596559;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+}
+
+.notification-content > span {
+    display: inline-block;
+    color: #818a81;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Unread indicator */
+
+.notification-dot {
+    flex-shrink: 0;
+    width: 11px;
+    height: 11px;
+    margin-top: 7px;
+    background: #e2a52c;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px #fff5df;
+}
+
+/* Empty notification state */
+
+.notification-card:has(.notification-content h3:first-child:last-child) {
+    box-shadow: var(--shadow-card);
+}
+
+.notification-list > .notification-card:has(h3) {
+    background: #ffffff;
+}
+
+/* Back button */
+
+.notification-section > .btn-outline {
+    display: inline-block;
+    padding: 12px 22px;
+    color: var(--color-primary);
+    background: transparent;
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.notification-section > .btn-outline:hover {
+    color: #ffffff;
+    background: var(--color-primary);
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+    .notification-section {
+        width: calc(100% - 28px);
+        margin: 25px auto;
+    }
+
+    .notification-heading h1 {
+        font-size: 26px;
+    }
+
+    .notification-card {
+        gap: 12px;
+        padding: 17px;
+    }
+
+    .notification-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 17px;
+    }
+
+    .notification-content h3 {
+        font-size: 15px;
+    }
+
+    .notification-notice {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+}

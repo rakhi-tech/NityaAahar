@@ -1,0 +1,199 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NityaAahar | Meal Planning</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            NityaAahar
+            <span>ADMIN PANEL</span>
+        </div>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <nav>
+            <a href="/" class="nav-link">Dashboard</a>
+            <a href="/admin/users/" class="nav-link">Customers</a>
+            <a href="/admin/plans/" class="nav-link">Meal Plans</a>
+            <a href="/admin/subscriptions/" class="nav-link">Subscriptions</a>
+            <a href="/admin/pause-requests/" class="nav-link">Pause Requests</a>
+            <a href="/meal-planning/" class="nav-link active">Meal Planning</a>
+            <a href="/admin/pickup-delivery/" class="nav-link">Pickup &amp; Delivery</a>
+            <a href="/admin/tiffin-collection/" class="nav-link">Tiffin Collection</a>
+            <a href="/admin/billing/" class="nav-link">Billing &amp; Payments</a>
+            <a href="/admin/credit-management/" class="nav-link">Credit Management</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>Administrator</strong>
+            <p>Admin Panel</p>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle"
+                        aria-label="Toggle navigation">&#9776;</button>
+                <div>
+                    <h3>Meal Planning</h3>
+                    <p>Daily meal preparation overview</p>
+                </div>
+            </div>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Admin</small>
+                </div>
+                <form method="POST" action="{% url 'admin_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <div class="welcome">
+                <small>MEAL MANAGEMENT</small>
+                <h1>Daily Meal Planning</h1>
+                <p>View meal requirements for your mess by service date.</p>
+            </div>
+
+            <div class="panel">
+                <h3>Select Service Date</h3>
+
+                <form method="GET" action="{% url 'meal_planning' %}">
+                    <label for="service_date">Service Date</label>
+                    <input
+                        type="date"
+                        id="service_date"
+                        name="service_date"
+                        value="{{ selected_date }}"
+                        required
+                    >
+                    <button type="submit" class="generate-tiffin-btn">
+                        View Meal Counts
+                    </button>
+                </form>
+            </div>
+
+            {% if meal_planning_error %}
+                <p class="error-message">{{ meal_planning_error }}</p>
+            {% else %}
+
+                <div class="section-title">
+                    <h2>Meal Preparation Summary</h2>
+                    <p>Service Date: {{ selected_date }}</p>
+                </div>
+
+                <div class="stats">
+
+                    <div class="stat-card">
+                        <p>Breakfast</p>
+                        <h2>{{ meal_counts.BREAKFAST|default:0 }}</h2>
+                        <small>Breakfast meals required</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Lunch</p>
+                        <h2>{{ meal_counts.LUNCH|default:0 }}</h2>
+                        <small>Lunch meals required</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Dinner</p>
+                        <h2>{{ meal_counts.DINNER|default:0 }}</h2>
+                        <small>Dinner meals required</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total Meals</p>
+                        <h2>{{ total_meals|default:0 }}</h2>
+                        <small>Total preparation requirement</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Pickup Orders</p>
+                        <h2>{{ pickup_count|default:0 }}</h2>
+                        <small>Customers collecting meals</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Delivery Orders</p>
+                        <h2>{{ delivery_count|default:0 }}</h2>
+                        <small>Meals requiring delivery</small>
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <div class="panel">
+                <h2>Publish Daily Menu</h2>
+                <p>Enter one food item per line. You can save a draft or publish it.</p>
+
+                {% if daily_menu_message %}
+                    <p class="success-message">{{ daily_menu_message }}</p>
+                {% endif %}
+
+                <form method="POST" action="{% url 'save_daily_menu' %}">
+                    {% csrf_token %}
+
+                    <label for="menu_service_date">Service Date</label>
+                    <input
+                        type="date"
+                        id="menu_service_date"
+                        name="service_date"
+                        value="{{ selected_date }}"
+                        min="{{ today_date }}"
+                        required
+                    >
+
+                    <label for="breakfast_items">Breakfast Items</label>
+                    <textarea id="breakfast_items" name="breakfast_items" rows="4"
+                        placeholder="Poha&#10;Tea">{% for item in daily_menu.meals.BREAKFAST %}{{ item }}
+{% endfor %}</textarea>
+
+                    <label for="lunch_items">Lunch Items</label>
+                    <textarea id="lunch_items" name="lunch_items" rows="4"
+                        placeholder="Chapati&#10;Rice&#10;Dal">{% for item in daily_menu.meals.LUNCH %}{{ item }}
+{% endfor %}</textarea>
+
+                    <label for="dinner_items">Dinner Items</label>
+                    <textarea id="dinner_items" name="dinner_items" rows="4"
+                        placeholder="Roti&#10;Vegetable">{% for item in daily_menu.meals.DINNER %}{{ item }}
+{% endfor %}</textarea>
+
+                    <button type="submit" name="menu_action" value="DRAFT"
+                        class="generate-tiffin-btn">Save Draft</button>
+
+                    <button type="submit" name="menu_action" value="PUBLISHED"
+                        class="generate-tiffin-btn">Publish Menu</button>
+                </form>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>
+
+
+
+
+

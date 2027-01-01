@@ -1,0 +1,234 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NityaAahar | Reports</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            NityaAahar
+            <span>ADMIN PANEL</span>
+        </div>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <nav>
+            <a href="/" class="nav-link">Dashboard</a>
+            <a href="/admin/users/" class="nav-link">Customers</a>
+            <a href="/admin/plans/" class="nav-link">Meal Plans</a>
+            <a href="/admin/subscriptions/" class="nav-link">Subscriptions</a>
+            <a href="/admin/pause-requests/" class="nav-link">Pause Requests</a>
+            <a href="/admin/pickup-delivery/" class="nav-link">Pickup &amp; Delivery</a>
+            <a href="/admin/tiffin-collection/" class="nav-link">Tiffin Collection</a>
+            {% if admin_user.role == "MESS_OWNER" or admin_user.role == "SUPER_ADMIN" %}
+            <a href="/admin/billing/" class="nav-link">Billing &amp; Payments</a>
+            {% endif %}
+            {% if admin_user.role == "MESS_OWNER" %}
+            <a href="/admin/credit-management/" class="nav-link">Credit Management</a>
+            {% endif %}
+            <a href="/admin/reports/" class="nav-link active">Reports</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>Administrator</strong>
+            <p>Reports &amp; Analytics</p>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle"
+                        aria-label="Toggle navigation">&#9776;</button>
+                <div>
+                    <h3>Reports</h3>
+                    <p>Business performance overview</p>
+                </div>
+            </div>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>{{ admin_user.role }}</small>
+                </div>
+
+                <form method="POST" action="{% url 'admin_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <div class="welcome">
+                <small>REPORTS &amp; ANALYTICS</small>
+                <h1>Management Reports</h1>
+                <p>Overview of customers, subscriptions, billing and operations.</p>
+            </div>
+
+            {% if report_error %}
+                <div class="alert alert-error">{{ report_error }}</div>
+            {% else %}
+
+            <h2>Customer Summary</h2>
+            <div class="platform-stats-grid">
+                <div class="platform-stat-card">
+                    <h3>Total Customers</h3>
+                    <h2>{{ customer_report.total_customers }}</h2>
+                </div>
+                <div class="platform-stat-card">
+                    <h3>Active Customers</h3>
+                    <h2>{{ customer_report.active_customers }}</h2>
+                </div>
+                <div class="platform-stat-card">
+                    <h3>Inactive Customers</h3>
+                    <h2>{{ customer_report.inactive_customers }}</h2>
+                </div>
+                <div class="platform-stat-card">
+                    <h3>Total Staff</h3>
+                    <h2>{{ customer_report.total_staff }}</h2>
+                </div>
+            </div>
+
+            <h2>Subscription Summary</h2>
+            <div class="platform-stats-grid">
+                <div class="platform-stat-card">
+                    <h3>Total Subscriptions</h3>
+                    <h2>{{ subscription_report.total_subscriptions }}</h2>
+                </div>
+                <div class="platform-stat-card">
+                    <h3>Active Subscriptions</h3>
+                    <h2>{{ subscription_report.active_subscriptions }}</h2>
+                </div>
+                <div class="platform-stat-card">
+                    <h3>Inactive Subscriptions</h3>
+                    <h2>{{ subscription_report.inactive_subscriptions }}</h2>
+                </div>
+                <div class="platform-stat-card">
+                    <h3>Expired Subscriptions</h3>
+                    <h2>{{ subscription_report.expired_subscriptions }}</h2>
+                </div>
+            </div>
+
+            <h2>Billing Summary</h2>
+            <div class="platform-stats-grid">
+                <div class="platform-stat-card">
+                    <h3>Total Bills</h3>
+                    <h2>{{ billing_report.total_bills }}</h2>
+                </div>
+                <div class="platform-stat-card">
+                    <h3>Total Billed Amount</h3>
+                    <h2>â‚¹{{ billing_report.total_amount|default:0|floatformat:2 }}</h2>
+                </div>
+                <div class="platform-stat-card">
+                    <h3>Paid Amount</h3>
+                    <h2>â‚¹{{ billing_report.paid_amount|default:0|floatformat:2 }}</h2>
+                </div>
+                <div class="platform-stat-card">
+                    <h3>Pending Amount</h3>
+                    <h2>â‚¹{{ billing_report.pending_amount|default:0|floatformat:2 }}</h2>
+                </div>
+            </div>
+
+            <h2>Payment Summary</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Payment Method</th>
+                            <th>Total Transactions</th>
+                            <th>Total Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payment_report %}
+                        <tr>
+                            <td>{{ payment.payment_method }}</td>
+                            <td>{{ payment.total_transactions }}</td>
+                            <td>â‚¹{{ payment.total_amount|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No successful payments found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>Tiffin Collection Summary</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tiffin Status</th>
+                            <th>Delivery Status</th>
+                            <th>Total Records</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in tiffin_report %}
+                        <tr>
+                            <td>{{ item.id.tiffin_status }}</td>
+                            <td>{{ item.id.delivery_status }}</td>
+                            <td>{{ item.total_records }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No tiffin records found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>Credit Summary</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transaction Type</th>
+                            <th>Total Transactions</th>
+                            <th>Total Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in credit_report %}
+                        <tr>
+                            <td>{{ item.id }}</td>
+                            <td>{{ item.total_transactions }}</td>
+                            <td>â‚¹{{ item.total_amount|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No credit transactions found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% endif %}
+
+        </section>
+    </main>
+</div>
+
+<script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>
+
+
+
+
+
