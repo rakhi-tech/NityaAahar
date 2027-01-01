@@ -1,2 +1,3 @@
-Django
-pymongo
+Django==6.1.4
+pymongo==4.20.3
+black==26.1.0
