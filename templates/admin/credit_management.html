@@ -1,0 +1,239 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Management | NityaAahar</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+
+<div class="layout">
+
+    <div class="sidebar">
+        <h2 class="brand">NityaAahar</h2>
+        <p class="menu-title">ADMIN PANEL</p>
+
+        <nav>
+            <a href="/" class="nav-link">Dashboard</a>
+            <a href="/users/" class="nav-link">Customers</a>
+            <a href="/plans/" class="nav-link">Meal Plans</a>
+            <a href="/subscriptions/" class="nav-link">Subscriptions</a>
+            <a href="/pause-requests/" class="nav-link">Pause Requests</a>
+            <a href="/pickup-delivery/" class="nav-link">Pickup & Delivery</a>
+            <a href="/billing/" class="nav-link">Billing & Payments</a>
+            <a href="/credit-management/" class="nav-link active">Credit Management</a>
+        </nav>
+
+        <form class="sidebar-footer" method="POST" action="{% url 'admin_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+    </div>
+
+    <main class="content main-content">
+
+        <header>
+            <h1>Credit Management</h1>
+            <p>Manage customer credits and transaction records.</p>
+        </header>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <h3>Total Customers</h3>
+                <h2>{{ customer_count }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Available Credits</h3>
+                <h2>&#8377;{{ total_credit|floatformat:2 }}</h2>
+            </div>
+
+        </section>
+
+        {% if request.session.credit_message %}
+        <div class="billing-message">
+            {{ request.session.credit_message }}
+        </div>
+        {% endif %}
+
+        {% if admin_user.role == "MESS_OWNER" %}
+        <section class="panel">
+            <h2>Add / Debit Customer Credit</h2>
+
+            <form method="POST" action="{% url 'manage_customer_credit' %}" class="credit-form">
+                {% csrf_token %}
+
+                <label for="credit-customer">Select Customer</label>
+                <select id="credit-customer" name="customer_id" required>
+                    <option value="">Select Customer</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.customer_id }}">
+                        {{ customer.name }} - {{ customer.email }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label for="credit-type">Transaction Type</label>
+                <select id="credit-type" name="transaction_type" required>
+                    <option value="CREDIT">Add Credit</option>
+                    <option value="DEBIT">Debit Credit</option>
+                </select>
+
+                <label for="credit-amount">Amount (&#8377;)</label>
+                <input
+                    type="number"
+                    id="credit-amount"
+                    name="amount"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Enter amount"
+                    required
+                >
+
+                <label for="credit-reference">Reference</label>
+                <input
+                    type="text"
+                    id="credit-reference"
+                    name="reference"
+                    maxlength="100"
+                    placeholder="Optional reference"
+                >
+
+                <label for="credit-notes">Notes</label>
+                <textarea
+                    id="credit-notes"
+                    name="notes"
+                    maxlength="500"
+                    rows="3"
+                    placeholder="Enter transaction notes"
+                ></textarea>
+
+                <button type="submit" class="payment-submit-btn">
+                    Submit Credit Transaction
+                </button>
+            </form>
+        </section>
+        {% endif %}
+
+        <section class="panel">
+
+            <h2>Customer Credit Balances</h2>
+
+            {% if customers %}
+
+            <div class="table-container">
+
+                <table class="customer-bills-table">
+
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>Available Credit</th>
+                            <th>Recent Transactions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for customer in customers %}
+
+                        <tr>
+
+                            <td>{{ customer.name }}</td>
+
+                            <td>{{ customer.email|default:"N/A" }}</td>
+
+                            <td>
+                                <strong>
+                                    &#8377;{{ customer.credit_balance|floatformat:2 }}
+                                </strong>
+                            </td>
+
+                            <td>
+
+                                <details class="payment-details">
+
+                                    <summary class="payment-open-btn">
+                                        View History
+                                    </summary>
+
+                                    {% if customer.history %}
+
+                                        {% for item in customer.history %}
+
+                                        <div class="payment-history-item">
+
+                                            <p>
+                                                <strong>Type:</strong>
+                                                {{ item.type }}
+                                            </p>
+
+                                            <p>
+                                                <strong>Amount:</strong>
+                                                &#8377;{{ item.amount|floatformat:2 }}
+                                            </p>
+
+                                            <p>
+                                                <strong>Balance After:</strong>
+                                                &#8377;{{ item.balance_after|floatformat:2 }}
+                                            </p>
+
+                                            <p>
+                                                <strong>Reference:</strong>
+                                                {{ item.reference|default:"N/A" }}
+                                            </p>
+
+                                            <p>
+                                                <strong>Date:</strong>
+                                                {{ item.created_at|date:"d M Y, h:i A" }}
+                                            </p>
+
+                                            {% if item.notes %}
+                                            <p>
+                                                <strong>Notes:</strong>
+                                                {{ item.notes }}
+                                            </p>
+                                            {% endif %}
+
+                                        </div>
+
+                                        {% endfor %}
+
+                                    {% else %}
+
+                                        <p>No credit transactions available.</p>
+
+                                    {% endif %}
+
+                                </details>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+                <p>No customers found.</p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

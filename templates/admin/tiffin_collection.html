@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NityaAahar | Tiffin Collection</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            NityaAahar
+            <span>ADMIN PANEL</span>
+        </div>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <nav>
+            <a href="/" class="nav-link">Dashboard</a>
+            <a href="/users/" class="nav-link">Customers</a>
+            <a href="/plans/" class="nav-link">Meal Plans</a>
+            <a href="/subscriptions/" class="nav-link">Subscriptions</a>
+            <a href="/pause-requests/" class="nav-link">Pause Requests</a>
+            <a href="/pickup-delivery/" class="nav-link">Pickup &amp; Delivery</a>
+            <a href="/tiffin-collection/" class="nav-link active">Tiffin Collection</a>
+            <a href="/billing/" class="nav-link">Billing &amp; Payments</a>
+            <a href="#" class="nav-link">Credit Management</a>
+            <a href="/reports/" class="nav-link">Reports</a>
+            <a href="#" class="nav-link">Settings</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>Administrator</strong>
+            <p>Admin Panel</p>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+                <div>
+                    <h3>Tiffin Collection</h3>
+                    <p>Manage customer tiffin collection records</p>
+                </div>
+            </div>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>{{ admin_user.role }}</small>
+                </div>
+                <form method="POST" action="{% url 'admin_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <div class="welcome">
+                <small>DAILY OPERATIONS</small>
+                <h1>Tiffin Collection Management</h1>
+                <p>Track pending and collected tiffins for pickup and delivery customers.</p>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <p>Pending Tiffins</p>
+                    <h2>{{ pending_count }}</h2>
+                    <small>Awaiting collection</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>Collected Tiffins</p>
+                    <h2>{{ collected_count }}</h2>
+                    <small>Successfully collected</small>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3 class="section-title">Tiffin Collection Records</h3>
+
+                <div class="collection-filters">
+                    <button type="button" class="active" data-tiffin-filter="ALL">All Records</button>
+                    <button type="button" data-tiffin-filter="PENDING">Pending</button>
+                    <button type="button" data-tiffin-filter="COLLECTED">Collected</button>
+                </div>
+
+                {% if collection_records %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Email</th>
+                                <th>Service Date</th>
+                                <th>Meal</th>
+                                <th>Method</th>
+                                <th>Delivery Status</th>
+                                <th>Tiffin Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in collection_records %}
+                            <tr data-tiffin-status="{{ item.tiffin_status }}">
+                                <td>{{ item.customer_name }}</td>
+                                <td>{{ item.customer_email }}</td>
+                                <td>{{ item.service_date }}</td>
+                                <td>{{ item.meal_type }}</td>
+                                <td>{{ item.service_method }}</td>
+                                <td>{{ item.delivery_status }}</td>
+                                <td>
+                                    <span class="status-badge">{{ item.tiffin_status }}</span>
+                                </td>
+                                <td>
+                                    {% if item.tiffin_status == "PENDING" and item.service_method == "PICKUP" %}
+                                    <form method="POST" action="{% url 'update_tiffin_collection_status' item.record_id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="service_date" value="{{ item.service_date }}">
+                                        <button type="submit">Collect Tiffin</button>
+                                    </form>
+                                    {% elif item.tiffin_status == "PENDING" and item.service_method == "DELIVERY" and item.delivery_status == "DELIVERED" %}
+                                    <form method="POST" action="{% url 'update_tiffin_collection_status' item.record_id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="service_date" value="{{ item.service_date }}">
+                                        <button type="submit">Collect Tiffin</button>
+                                    </form>
+                                    {% elif item.tiffin_status == "COLLECTED" %}
+                                    <span>Collected</span>
+                                    {% elif item.service_method == "DELIVERY" and item.delivery_status != "DELIVERED" %}
+                                    <span>Awaiting Delivery</span>
+                                    {% else %}
+                                    <span>Not Required</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p>No tiffin collection records found.</p>
+                {% endif %}
+            </div>
+
+            <footer class="footer">
+                &copy; 2026 NityaAahar | Mess &amp; Tiffin Management System
+            </footer>
+
+        </section>
+    </main>
+</div>
+
+<script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>
+
+

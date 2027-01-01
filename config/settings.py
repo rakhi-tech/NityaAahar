@@ -1,4 +1,4 @@
-import os
+﻿import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -68,6 +68,7 @@ INSTALLED_APPS = [
 
     "core",
     "user_portal",
+    "adminpanel",
 ]
 
 

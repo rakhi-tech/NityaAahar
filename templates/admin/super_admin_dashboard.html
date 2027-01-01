@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NityaAahar | Super Admin Dashboard</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            NityaAahar
+            <span>SUPER ADMIN PANEL</span>
+        </div>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <nav>
+            <a href="/" class="nav-link active">Platform Dashboard</a>
+            <a href="/billing/" class="nav-link">Billing &amp; Payments</a>
+            <a href="/reports/" class="nav-link">Reports</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>Super Administrator</strong>
+            <p>Platform Management</p>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle"
+                        aria-label="Toggle navigation">&#9776;</button>
+
+                <div>
+                    <h3>Platform Dashboard</h3>
+                    <p>NityaAahar Platform Overview</p>
+                </div>
+            </div>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">S</div>
+                <div>
+                    <strong>Super Administrator</strong>
+                    <small>SUPER ADMIN</small>
+                </div>
+
+                <form method="POST" action="{% url 'admin_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <div class="welcome">
+                <small>PLATFORM OVERVIEW</small>
+                <h1>Welcome to NityaAahar!</h1>
+                <p>Monitor all messes and platform-wide activity.</p>
+            </div>
+
+            <div class="platform-stats-grid">
+
+                <div class="platform-stat-card">
+                    <h3>Total Messes</h3>
+                    <h2>{{ platform_counts.total_messes }}</h2>
+                </div>
+
+                <div class="platform-stat-card">
+                    <h3>Active Messes</h3>
+                    <h2>{{ platform_counts.active_messes }}</h2>
+                </div>
+
+                <div class="platform-stat-card">
+                    <h3>Inactive Messes</h3>
+                    <h2>{{ platform_counts.inactive_messes }}</h2>
+                </div>
+
+                <div class="platform-stat-card">
+                    <h3>Total Customers</h3>
+                    <h2>{{ platform_counts.total_customers }}</h2>
+                </div>
+
+                <div class="platform-stat-card">
+                    <h3>Total Staff</h3>
+                    <h2>{{ platform_counts.total_staff }}</h2>
+                </div>
+
+                <div class="platform-stat-card">
+                    <h3>Active Subscriptions</h3>
+                    <h2>{{ platform_counts.active_subscriptions }}</h2>
+                </div>
+
+                <div class="platform-stat-card">
+                    <h3>Total Plans</h3>
+                    <h2>{{ platform_counts.total_plans }}</h2>
+                </div>
+
+                <div class="platform-stat-card">
+                    <h3>Total Bills</h3>
+                    <h2>{{ platform_counts.total_bills }}</h2>
+                </div>
+
+                <div class="platform-stat-card">
+                    <h3>Total Payments</h3>
+                    <h2>{{ platform_counts.total_payments }}</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>

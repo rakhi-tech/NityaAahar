@@ -1,0 +1,76 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal Preferences | NityaAahar</title>
+    <link rel="stylesheet" href="{% static 'css/user.css' %}">
+</head>
+<body>
+<header class="customer-header">
+    <div class="customer-brand">
+        <h2>NityaAahar</h2>
+        <p>Meal Preferences</p>
+    </div>
+    <a href="{% url 'customer_dashboard' %}">Back to Dashboard</a>
+</header>
+
+<main class="customer-dashboard">
+    <section class="customer-welcome">
+        <h1>Meal Preferences</h1>
+        <p>Select your meal and preferred pickup or delivery method.</p>
+    </section>
+
+    <section class="customer-section">
+        <h2>Choose Your Meal</h2>
+
+        {% if error %}
+        <p>{{ error }}</p>
+        {% endif %}
+
+        {% if success %}
+        <p>{{ success }}</p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="customer-dashboard-card">
+                <label for="service_date">Service Date</label>
+                <input type="date" id="service_date" name="service_date" required>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <label for="meal_type">Meal Type</label>
+                <select id="meal_type" name="meal_type" required>
+                    <option value="">Select Meal</option>
+                    <option value="BREAKFAST">Breakfast</option>
+                    <option value="LUNCH">Lunch</option>
+                    <option value="DINNER">Dinner</option>
+                </select>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <label for="service_method">Service Method</label>
+                <select id="service_method" name="service_method" required>
+                    <option value="">Select Method</option>
+                    <option value="PICKUP">Pickup</option>
+                    <option value="DELIVERY">Delivery</option>
+                </select>
+            </div>
+
+            <div class="customer-dashboard-card">
+                <label for="delivery_address">Delivery Address</label>
+                <textarea id="delivery_address" name="delivery_address"
+                    rows="3" placeholder="Enter delivery address if selecting delivery"></textarea>
+            </div>
+
+            <button type="submit" class="user-primary-button">
+                Save Meal Preference
+            </button>
+        </form>
+    </section>
+</main>
+</body>
+</html>
