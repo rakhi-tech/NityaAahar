@@ -1,4 +1,4 @@
-﻿
+
 {% extends "base/base.html" %}
 {% load static %}
 
@@ -29,6 +29,14 @@ Daily Meals | NityaAahar
         <p>Check the menu published by your mess.</p>
         <p><strong>Service Date:</strong> {{ selected_date }}</p>
     </div>
+
+
+    <form method="GET" action="/user/daily-meals/" class="daily-menu-date-form">
+        <label for="service_date">Choose service date</label>
+        <input type="date" id="service_date" name="service_date"
+               value="{{ selected_date }}" min="{{ today_date }}" required>
+        <button type="submit" class="btn btn-outline">View Menu</button>
+    </form>
 
     {% if menu_error %}
 

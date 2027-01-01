@@ -1,4 +1,5 @@
-﻿
+from datetime import date
+
 from bson import ObjectId
 from decimal import Decimal, InvalidOperation
 from pymongo.errors import PyMongoError
@@ -13,6 +14,8 @@ from adminpanel.mongodb import db
 from adminpanel.services.billing import generate_subscription_bill
 from adminpanel.repositories.payments import record_payment, get_bill_payment_history
 from adminpanel.services.meal_calculation import get_daily_meal_counts
+from adminpanel.repositories.daily_menus import save_daily_menu
+from adminpanel.repositories.notifications import send_notification
 from adminpanel.services.tiffin_generation import generate_tiffin_records
 from adminpanel.repository import get_dashboard_counts, get_platform_dashboard_counts
 from adminpanel.repositories.reports import (
@@ -940,7 +943,6 @@ def review_pause_request(request, request_id):
 
 # ---------------- PICKUP & DELIVERY ----------------
 
-from datetime import date
 from bson.errors import InvalidId
 from datetime import datetime, time, timedelta
 
@@ -1454,7 +1456,6 @@ def manage_customer_credit(request):
     request.session["credit_message"] = message
 
     return redirect("credit_management")
-from datetime import date
 
 from django.utils import timezone
 from django.shortcuts import render
@@ -1482,6 +1483,7 @@ def meal_planning_page(request):
     context = {
         "admin_user": admin_user,
         "selected_date": selected_date,
+        "today_date": timezone.localdate().isoformat(),
         "meal_counts": {
             "BREAKFAST": 0,
             "LUNCH": 0,
@@ -1508,6 +1510,19 @@ def meal_planning_page(request):
         context["meal_planning_error"] = (
             "Unable to load meal planning data. Please try again."
         )
+
+    context["daily_menu_message"] = request.session.pop(
+        "daily_menu_message", ""
+    )
+    context["daily_menu"] = None
+
+    try:
+        context["daily_menu"] = db.daily_menus.find_one({
+            "mess_id": ObjectId(str(mess_id)),
+            "service_date": selected_date,
+        })
+    except (ValueError, TypeError, PyMongoError):
+        context["daily_menu"] = None
 
     return render(
         request,
@@ -1682,4 +1697,141 @@ def reports_page(request):
 
 
 
+
+
+
+@admin_required
+@require_POST
+def save_daily_menu_view(request):
+    """Save a draft or publish the daily menu for the admin's mess."""
+    admin_user = request.admin_user
+
+    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
+        return redirect("dashboard")
+
+    mess_id = admin_user.get("mess_id")
+    service_date = request.POST.get("service_date", "").strip()
+    status = request.POST.get("menu_action", "DRAFT").strip().upper()
+
+    meals = {
+        "BREAKFAST": request.POST.get("breakfast_items", "").splitlines(),
+        "LUNCH": request.POST.get("lunch_items", "").splitlines(),
+        "DINNER": request.POST.get("dinner_items", "").splitlines(),
+    }
+
+    try:
+        parsed_service_date = date.fromisoformat(service_date)
+
+        if parsed_service_date < timezone.localdate():
+            raise ValueError("Past service dates are not allowed.")
+        save_daily_menu(
+            mess_id=mess_id,
+            service_date=service_date,
+            meals=meals,
+            status=status,
+        )
+        request.session["daily_menu_message"] = (
+            "Daily menu published successfully."
+            if status == "PUBLISHED"
+            else "Daily menu draft saved successfully."
+        )
+    except (ValueError, TypeError, PyMongoError):
+        request.session["daily_menu_message"] = (
+            "Unable to save the menu. Please check the date and menu items."
+        )
+
+    return redirect(f"/admin/meal-planning/?service_date={service_date}")
+
+
+@admin_required
+def admin_notifications_page(request):
+    admin_user = request.admin_user
+
+    if admin_user.get("role") not in {"MESS_OWNER", "STAFF"}:
+        return redirect("dashboard")
+
+    mess_id = admin_user.get("mess_id")
+
+    if not mess_id:
+        return render(request, "admin/notifications.html", {
+            "admin_user": admin_user,
+            "customers": [],
+            "notification_message": "",
+            "notification_error": "Your administrator account is not linked to a mess.",
+        })
+
+    notification_message = request.session.pop("notification_message", "")
+    notification_error = ""
+
+    if request.method == "POST":
+        title = request.POST.get("title", "").strip()
+        message = request.POST.get("message", "").strip()
+        notification_type = request.POST.get(
+            "notification_type", "GENERAL"
+        ).strip().upper()
+        customer_id = request.POST.get("customer_id", "").strip() or None
+
+        try:
+            sent_count = send_notification(
+                mess_id=mess_id,
+                title=title,
+                message=message,
+                notification_type=notification_type,
+                customer_id=customer_id,
+            )
+
+            request.session["notification_message"] = (
+                f"Notification sent successfully to {sent_count} customer(s)."
+            )
+            return redirect("admin_notifications")
+
+        except (ValueError, TypeError, PyMongoError):
+            notification_error = (
+                "Unable to send notification. Please check the entered information."
+            )
+
+    customers = []
+
+    try:
+        mess_object_id = (
+            mess_id if isinstance(mess_id, ObjectId)
+            else ObjectId(str(mess_id))
+        )
+
+        customer_records = db.users.find(
+            {
+                "mess_id": mess_object_id,
+                "role": "CUSTOMER",
+                "status": "ACTIVE",
+            },
+            {
+                "_id": 1,
+                "full_name": 1,
+                "email": 1,
+            },
+        ).sort("full_name", 1)
+
+        customers = [
+            {
+                "id": str(customer["_id"]),
+                "full_name": customer.get("full_name", "Customer"),
+                "email": customer.get("email", ""),
+            }
+            for customer in customer_records
+        ]
+
+    except (ValueError, TypeError, PyMongoError):
+        notification_error = "Unable to load active customers."
+        customers = []
+
+    return render(
+        request,
+        "admin/notifications.html",
+        {
+            "admin_user": admin_user,
+            "customers": customers,
+            "notification_message": notification_message,
+            "notification_error": notification_error,
+        },
+    )
 

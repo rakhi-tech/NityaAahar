@@ -140,6 +140,51 @@
 
             {% endif %}
 
+
+            <div class="panel">
+                <h2>Publish Daily Menu</h2>
+                <p>Enter one food item per line. You can save a draft or publish it.</p>
+
+                {% if daily_menu_message %}
+                    <p class="success-message">{{ daily_menu_message }}</p>
+                {% endif %}
+
+                <form method="POST" action="{% url 'save_daily_menu' %}">
+                    {% csrf_token %}
+
+                    <label for="menu_service_date">Service Date</label>
+                    <input
+                        type="date"
+                        id="menu_service_date"
+                        name="service_date"
+                        value="{{ selected_date }}"
+                        min="{{ today_date }}"
+                        required
+                    >
+
+                    <label for="breakfast_items">Breakfast Items</label>
+                    <textarea id="breakfast_items" name="breakfast_items" rows="4"
+                        placeholder="Poha&#10;Tea">{% for item in daily_menu.meals.BREAKFAST %}{{ item }}
+{% endfor %}</textarea>
+
+                    <label for="lunch_items">Lunch Items</label>
+                    <textarea id="lunch_items" name="lunch_items" rows="4"
+                        placeholder="Chapati&#10;Rice&#10;Dal">{% for item in daily_menu.meals.LUNCH %}{{ item }}
+{% endfor %}</textarea>
+
+                    <label for="dinner_items">Dinner Items</label>
+                    <textarea id="dinner_items" name="dinner_items" rows="4"
+                        placeholder="Roti&#10;Vegetable">{% for item in daily_menu.meals.DINNER %}{{ item }}
+{% endfor %}</textarea>
+
+                    <button type="submit" name="menu_action" value="DRAFT"
+                        class="generate-tiffin-btn">Save Draft</button>
+
+                    <button type="submit" name="menu_action" value="PUBLISHED"
+                        class="generate-tiffin-btn">Publish Menu</button>
+                </form>
+            </div>
+
         </section>
     </main>
 </div>

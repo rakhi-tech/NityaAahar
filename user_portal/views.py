@@ -4,6 +4,7 @@ from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from django.shortcuts import render, redirect
+from django.utils import timezone
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.contrib.auth.hashers import make_password, check_password
@@ -383,34 +384,38 @@ def meal_plan_page(request):
 
 @customer_login_required
 def daily_meals_page(request):
-    """Display the published daily menu for the customer."""
+    """Display the published daily menu for the selected service date."""
 
     customer = request.customer
-    selected_date = date.today().isoformat()
+    today = timezone.localdate()
+    selected_date = request.GET.get("service_date", today.isoformat())
 
     context = {
         "selected_date": selected_date,
+        "today_date": today.isoformat(),
         "daily_menu": None,
         "menu_error": "",
     }
 
     try:
+        parsed_date = date.fromisoformat(selected_date)
+        if parsed_date < today:
+            raise ValueError("Past dates cannot be selected.")
         daily_menu = find_published_daily_menu(
             mess_id=customer.get("mess_id"),
-            service_date=selected_date,
+            service_date=parsed_date.isoformat(),
         )
+        context["selected_date"] = parsed_date.isoformat()
         context["daily_menu"] = daily_menu
 
+    except ValueError:
+        context["menu_error"] = "Please select today or a future service date."
     except (PyMongoError, RuntimeError):
         context["menu_error"] = (
             "Unable to load the daily menu. Please try again later."
         )
 
-    return render(
-        request,
-        "user/daily_meals.html",
-        context,
-    )
+    return render(request, "user/daily_meals.html", context)
 
 
 @customer_login_required
@@ -907,18 +912,8 @@ def credits_page(request):
             mess_id=customer["mess_id"],
         )
 
-        # Calculate the available credit balance.
-        credit_balance = 0
-
-        for transaction in transactions:
-
-            amount = float(transaction.get("amount", 0))
-
-            if transaction.get("transaction_type") == "CREDIT_ADD":
-                credit_balance += amount
-
-            elif transaction.get("transaction_type") == "CREDIT_USE":
-                credit_balance -= amount
+        # Use the authoritative balance maintained in users collection.
+        credit_balance = float(customer.get("credit_balance", 0) or 0)
 
         # Send the values to the HTML page.
         context["credit_transactions"] = transactions

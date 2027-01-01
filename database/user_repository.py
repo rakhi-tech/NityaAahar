@@ -564,36 +564,40 @@ def find_customer_payments(customer_id, mess_id):
     return list(payments)
 def find_customer_credit_transactions(customer_id, mess_id):
     """
-    Find all credit transactions belonging to one customer.
-
-    Both customer_id and mess_id are checked so that
-    customers cannot see another customer's credits.
+    Find credit ledger entries belonging to one customer in one mess.
+    Translate Admin ledger types for the existing Customer Portal.
     """
 
     from bson import ObjectId
     from bson.errors import InvalidId
 
-    # Convert IDs into MongoDB ObjectId format.
     try:
         customer_object_id = ObjectId(str(customer_id))
         mess_object_id = ObjectId(str(mess_id))
-
     except (InvalidId, TypeError):
         return []
 
-    # Connect to MongoDB.
     db = get_database()
 
-    # Find only this customer's credit transactions.
-    transactions = db.credit_transactions.find({
-        "customer_id": customer_object_id,
-        "mess_id": mess_object_id
-    }).sort([
-        ("created_at", -1)
-    ])
+    transactions = list(
+        db.credit_ledger.find({
+            "customer_id": customer_object_id,
+            "mess_id": mess_object_id,
+        }).sort("created_at", -1)
+    )
 
-    # Return transactions as a Python list.
-    return list(transactions)
+    for transaction in transactions:
+        ledger_type = str(transaction.get("type", "")).upper()
+
+        if ledger_type == "CREDIT":
+            transaction["transaction_type"] = "CREDIT_ADD"
+        elif ledger_type == "DEBIT":
+            transaction["transaction_type"] = "CREDIT_USE"
+        else:
+            transaction["transaction_type"] = ledger_type
+
+    return transactions
+
 def find_customer_notifications(customer_id, mess_id):
     """
     Find notifications belonging to one customer in one mess.
